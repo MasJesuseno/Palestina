@@ -64,6 +64,11 @@ function verifyCsrfToken(req, res, next) {
     '';
 
   if (!isValidSignedToken(cookieToken) || !isValidSignedToken(submittedToken)) {
+    if (req.originalUrl.startsWith('/admin/api/') || req.originalUrl.startsWith('/api/')) {
+      return res.status(403).json({
+        error: 'Token keamanan (CSRF) tidak valid atau kedaluwarsa. Muat ulang halaman.',
+      });
+    }
     return res.status(403).render('public/error', {
       statusCode: 403,
       title: 'Token Keamanan Tidak Valid',
@@ -75,6 +80,9 @@ function verifyCsrfToken(req, res, next) {
   const a = Buffer.from(cookieToken, 'utf8');
   const b = Buffer.from(submittedToken, 'utf8');
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    if (req.originalUrl.startsWith('/admin/api/') || req.originalUrl.startsWith('/api/')) {
+      return res.status(403).json({ error: 'Validasi CSRF gagal. Muat ulang halaman.' });
+    }
     return res.status(403).render('public/error', {
       statusCode: 403,
       title: 'Token Keamanan Tidak Cocok',

@@ -1,5 +1,8 @@
 'use strict';
 
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const env = require('../config/env');
 const { noStoreCache } = require('../middleware/security');
@@ -18,9 +21,11 @@ const { slugify, formatDateTimeInput, formatMysqlDatetime } = require('../utils/
 const {
   sanitizeArticleHtml,
   sanitizeImageUrl,
+  detectSafeImageType,
   normalizeVideoEmbedUrl,
 } = require('../utils/sanitize');
 const { buildDonationUrl } = require('../utils/utm');
+const { translateText } = require('../utils/translate');
 
 const adminRepo = require('../repositories/adminRepo');
 const programRepo = require('../repositories/programRepo');
@@ -363,7 +368,7 @@ router.get('/news/new', async (req, res, next) => {
         slug: '',
         excerpt: '',
         excerpt_en: '',
-        content: '<p></p>',
+        content: '',
         content_en: '',
         cover_image: '/images/news-dapur-umum.webp',
         published_at_input: formatDateTimeInput(new Date()),
@@ -1037,5 +1042,96 @@ router.post('/faqs/:id/delete', verifyCsrfToken, async (req, res, next) => {
     return next(err);
   }
 });
+
+// ===========================================================================
+// API AUTO-TRANSLATE ADMIN (POST /admin/api/translate) — Dilindungi JWT + CSRF
+// ===========================================================================
+router.post('/api/translate', verifyCsrfToken, async (req, res) => {
+  try {
+    const source = req.body.source === 'en' ? 'en' : 'id';
+    const target = req.body.target === 'id' ? 'id' : 'en';
+    const isHtml = Boolean(req.body.isHtml);
+
+    // Mendukung 1 teks (`text`) atau batch (`items: [{ key, text, isHtml }]`)
+    if (Array.isArray(req.body.items)) {
+      const items = req.body.items.slice(0, 30);
+      const translations = {};
+      for (const item of items) {
+        if (!item || typeof item.key !== 'string') continue;
+        const textVal = String(item.text ?? '');
+        if (!textVal.trim()) {
+          translations[item.key] = '';
+          continue;
+        }
+        translations[item.key] = await translateText({
+          text: textVal,
+          source,
+          target,
+          isHtml: Boolean(item.isHtml),
+        });
+      }
+      return res.json({ source, target, translations });
+    }
+
+    const text = String(req.body.text ?? '');
+    if (!text.trim()) {
+      return res.status(400).json({ error: 'Teks sumber masih kosong.' });
+    }
+
+    const translated = await translateText({ text, source, target, isHtml });
+    return res.json({ source, target, translated });
+  } catch (err) {
+    const status = err.statusCode || 502;
+    return res.status(status).json({
+      error:
+        status === 400
+          ? err.message
+          : 'Layanan auto-translate sedang tidak dapat dijangkau. Pastikan server memiliki akses internet atau isi terjemahan secara manual.',
+    });
+  }
+});
+
+// ===========================================================================
+// API UPLOAD GAMBAR ARTIKEL (POST /admin/api/upload-image) — JWT + CSRF + Magic Bytes
+// ===========================================================================
+const UPLOAD_NEWS_DIR = path.join(__dirname, '..', '..', 'public', 'uploads', 'news');
+
+router.post(
+  '/api/upload-image',
+  verifyCsrfToken,
+  express.raw({
+    type: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
+    limit: '5mb',
+  }),
+  (req, res) => {
+    try {
+      if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+        return res.status(400).json({
+          error: 'File gambar tidak ditemukan atau format tidak didukung (gunakan JPG, PNG, WebP, atau GIF maks. 5MB).',
+        });
+      }
+
+      const detected = detectSafeImageType(req.body);
+      if (!detected) {
+        return res.status(400).json({
+          error: 'Isi file bukan gambar yang valid (JPG, PNG, WebP, atau GIF).',
+        });
+      }
+
+      fs.mkdirSync(UPLOAD_NEWS_DIR, { recursive: true });
+      const filename = `news-${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${detected.ext}`;
+      fs.writeFileSync(path.join(UPLOAD_NEWS_DIR, filename), req.body);
+
+      return res.status(201).json({
+        url: `/uploads/news/${filename}`,
+        mime: detected.mime,
+        size: req.body.length,
+      });
+    } catch (err) {
+      console.error('[Upload Error]', err.message);
+      return res.status(500).json({ error: 'Gagal menyimpan file gambar di server.' });
+    }
+  }
+);
 
 module.exports = router;

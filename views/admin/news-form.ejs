@@ -3,7 +3,7 @@
 <div class="page-head">
   <div>
     <h1><%= mode === 'edit' ? 'Edit Berita' : 'Tambah Berita Baru' %></h1>
-    <p>Isi versi Bahasa Indonesia (ID) dan English (EN). Tag HTML dasar (<code>&lt;p&gt;</code>, <code>&lt;h2&gt;</code>, <code>&lt;strong&gt;</code>) didukung.</p>
+    <p>Tulis artikel langsung secara visual (tanpa kode HTML), atur format teks, dan sisipkan gambar langsung ke dalam berita.</p>
   </div>
   <a href="/admin/news" class="btn-admin btn-admin-outline">&larr; Kembali</a>
 </div>
@@ -33,12 +33,16 @@
 
     <div class="form-row">
       <div class="form-group">
-        <label for="slug">Slug URL (dipakai untuk /berita/:slug &amp; /en/news/:slug)</label>
-        <input type="text" id="slug" name="slug" value="<%= article.slug || '' %>" maxlength="180">
+        <label for="slug">Slug URL (otomatis jika dikosongkan)</label>
+        <input type="text" id="slug" name="slug" value="<%= article.slug || '' %>" maxlength="180" placeholder="dipakai untuk /berita/:slug & /en/news/:slug">
       </div>
       <div class="form-group">
-        <label for="cover_image">URL Cover Image (WebP/PNG lokal atau HTTPS) *</label>
-        <input type="text" id="cover_image" name="cover_image" value="<%= article.cover_image || '/images/news-dapur-umum.webp' %>" required maxlength="500">
+        <label for="cover_image">Cover Berita (Upload atau URL Gambar) *</label>
+        <div class="asset-input-row">
+          <img id="preview-cover" src="<%= article.cover_image || '/images/news-dapur-umum.webp' %>" alt="Pratinjau Cover" width="72" height="44" class="asset-preview asset-preview-wide">
+          <input type="text" id="cover_image" name="cover_image" value="<%= article.cover_image || '/images/news-dapur-umum.webp' %>" required maxlength="500" data-preview-target="preview-cover">
+          <button type="button" class="btn-admin btn-admin-outline btn-upload-inline" data-upload-target="cover_image" data-upload-preview="preview-cover">Upload</button>
+        </div>
       </div>
     </div>
 
@@ -64,14 +68,14 @@
       </div>
     </div>
 
-    <div class="form-row">
+    <div class="form-row form-row-editor">
       <div class="form-group">
-        <label for="content">Konten Artikel Lengkap (ID, HTML) *</label>
-        <textarea id="content" name="content" rows="10" required><%= article.content || '' %></textarea>
+        <label for="content">Isi Artikel (Bahasa Indonesia) *</label>
+        <textarea id="content" name="content" rows="10" required data-richtext="true" data-placeholder="Tulis isi berita di sini... Gunakan tombol di atas untuk judul, tebal, daftar, kutipan, atau sisipkan gambar."><%= article.content || '' %></textarea>
       </div>
       <div class="form-group">
-        <label for="content_en">Full Article Content (EN, HTML)</label>
-        <textarea id="content_en" name="content_en" rows="10" placeholder="<p>English article body...</p>"><%= article.content_en || '' %></textarea>
+        <label for="content_en">Article Content (English)</label>
+        <textarea id="content_en" name="content_en" rows="10" data-richtext="true" data-placeholder="Write the English article here, or click ID → EN above to auto-translate..."><%= article.content_en || '' %></textarea>
       </div>
     </div>
 

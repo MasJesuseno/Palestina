@@ -21,7 +21,7 @@ const {
   buildNewsArticleJsonLd,
   buildVideoObjectJsonLd,
 } = require('../src/utils/seo');
-const { sanitizeArticleHtml, normalizeVideoEmbedUrl } = require('../src/utils/sanitize');
+const { sanitizeArticleHtml, normalizeVideoEmbedUrl, detectSafeImageType } = require('../src/utils/sanitize');
 const { sanitizeSettingsInput } = require('../src/repositories/settingsRepo');
 const { generateCsrfToken, isValidSignedToken } = require('../src/middleware/csrf');
 const { signAdminToken, verifyAdminToken } = require('../src/middleware/auth');
@@ -87,9 +87,18 @@ function runUnitChecks() {
   const decoded = verifyAdminToken(jwtToken);
   assert.strictEqual(decoded.username, 'admin');
 
-  const cleanedHtml = sanitizeArticleHtml('<p>Aman</p><script>alert(1)</script><a href="javascript:evil()">x</a>');
+  const cleanedHtml = sanitizeArticleHtml(
+    '<p style="color:red">Aman</p><figure><img src="/uploads/news/test.png" alt="Foto" onerror="alert(1)"><figcaption>Ket</figcaption></figure><script>alert(1)</script><a href="javascript:evil()">x</a>'
+  );
   assert.ok(!cleanedHtml.includes('<script>'));
   assert.ok(!cleanedHtml.includes('javascript:'));
+  assert.ok(!cleanedHtml.includes('onerror'));
+  assert.ok(!cleanedHtml.includes('style='));
+  assert.ok(cleanedHtml.includes('<figure>') && cleanedHtml.includes('loading="lazy"'));
+
+  const samplePng = fs.readFileSync(path.join(__dirname, '..', 'public', 'images', 'og-default.png'));
+  assert.strictEqual(detectSafeImageType(samplePng).ext, 'png');
+  assert.strictEqual(detectSafeImageType(Buffer.from('<script>fake</script>')), null);
 
   assert.strictEqual(
     normalizeVideoEmbedUrl('https://youtu.be/ScMzIvxBSi4'),
@@ -439,6 +448,47 @@ async function runHttpSmokeTests() {
     assert.strictEqual(faqsApi.status, 200);
     const faqsJson = JSON.parse(faqsApi.body);
     assert.ok(Array.isArray(faqsJson.data) && faqsJson.data.length >= 1);
+
+    // Admin Auto-Translate endpoint security check (wajib JWT + CSRF)
+    const translateNoAuth = await httpRequest(port, '/admin/api/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: 'Halo Palestina', source: 'id', target: 'en' }),
+    });
+    assert.strictEqual(translateNoAuth.status, 302, 'Translate tanpa login harus ditolak/redirect');
+
+    const translateNoCsrf = await httpRequest(port, '/admin/api/translate', {
+      method: 'POST',
+      headers: { ...adminHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: 'Halo Palestina', source: 'id', target: 'en' }),
+    });
+    assert.strictEqual(translateNoCsrf.status, 403, 'Translate tanpa CSRF wajib ditolak 403 JSON');
+    assert.ok(JSON.parse(translateNoCsrf.body).error);
+
+    // Admin Image Upload API security & valid upload check
+    const uploadNoCsrf = await httpRequest(port, '/admin/api/upload-image', {
+      method: 'POST',
+      headers: { ...adminHeaders, 'Content-Type': 'image/png' },
+      body: fs.readFileSync(path.join(__dirname, '..', 'public', 'images', 'og-default.png')),
+    });
+    assert.strictEqual(uploadNoCsrf.status, 403, 'Upload gambar tanpa CSRF wajib ditolak 403');
+
+    const csrfTok = generateCsrfToken();
+    const uploadOk = await httpRequest(port, '/admin/api/upload-image', {
+      method: 'POST',
+      headers: {
+        Cookie: `dd_admin_token=${adminJwt}; dd_csrf_token=${csrfTok}`,
+        'x-csrf-token': csrfTok,
+        'Content-Type': 'image/png',
+      },
+      body: fs.readFileSync(path.join(__dirname, '..', 'public', 'images', 'og-default.png')),
+    });
+    assert.strictEqual(uploadOk.status, 201, 'Upload PNG valid dengan JWT+CSRF wajib sukses 201');
+    const uploadedData = JSON.parse(uploadOk.body);
+    assert.ok(uploadedData.url && uploadedData.url.startsWith('/uploads/news/'));
+    // Bersihkan file uji agar direktori tetap rapi
+    const uploadedDiskPath = path.join(__dirname, '..', 'public', uploadedData.url);
+    if (fs.existsSync(uploadedDiskPath)) fs.unlinkSync(uploadedDiskPath);
 
     // Static Cache-Control check
     const staticAsset = await httpRequest(port, '/js/app.js');

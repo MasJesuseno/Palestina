@@ -27,16 +27,16 @@
 
         <dl class="hero-stats" aria-label="<%= t.heroStatsAria %>">
           <div class="stat-item">
-            <dt><%= t.statPillarsLabel %></dt>
-            <dd><%= allPrograms.length %> <%= t.statPillarsSuffix %></dd>
+            <dt><%= settings.hero_stat1_label %></dt>
+            <dd><%= String(settings.hero_stat1_value || '').replace(/\{count\}/g, String(allPrograms.length)) %></dd>
           </div>
           <div class="stat-item">
-            <dt><%= t.statDistLabel %></dt>
-            <dd><%= t.statDistValue %></dd>
+            <dt><%= settings.hero_stat2_label %></dt>
+            <dd><%= String(settings.hero_stat2_value || '').replace(/\{count\}/g, String(allPrograms.length)) %></dd>
           </div>
           <div class="stat-item">
-            <dt><%= t.statChannelLabel %></dt>
-            <dd><%= t.statChannelValue %></dd>
+            <dt><%= settings.hero_stat3_label %></dt>
+            <dd><%= String(settings.hero_stat3_value || '').replace(/\{count\}/g, String(allPrograms.length)) %></dd>
           </div>
         </dl>
       </div>
