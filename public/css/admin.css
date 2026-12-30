@@ -473,6 +473,16 @@ body {
   color: #334155;
 }
 
+.pill-amber {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.pill-red {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
 .btn-admin {
   display: inline-flex;
   align-items: center;
@@ -1012,6 +1022,169 @@ body {
   color: #b91c1c;
 }
 
+/* Informasi Kesehatan Sistem */
+.health-banner {
+  padding: 1rem 1.2rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin-bottom: 1.25rem;
+}
+
+.health-banner-healthy {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #14532d;
+}
+
+.health-banner-warning {
+  background: #fffbeb;
+  border-color: #fcd34d;
+  color: #78350f;
+}
+
+.health-banner-degraded {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #7f1d1d;
+}
+
+.health-banner-main {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.health-banner-main strong {
+  display: block;
+  font-size: 1rem;
+}
+
+.health-banner-main span {
+  font-size: 0.84rem;
+  opacity: 0.88;
+}
+
+.health-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.health-dot-healthy {
+  background: #16a34a;
+  box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.2);
+}
+
+.health-dot-warning {
+  background: #d97706;
+  box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.22);
+}
+
+.health-dot-degraded {
+  background: #dc2626;
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.22);
+}
+
+.health-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.health-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.15rem 1.25rem;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.health-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.health-card-head h2 {
+  margin: 0;
+  font-size: 1.04rem;
+}
+
+.meter-block {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.meter-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.health-meter {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.kv-list {
+  margin: 0;
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+}
+
+.kv-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 0.4rem;
+}
+
+.kv-list dt {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.kv-list dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.health-bottom-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 1rem;
+}
+
+.diag-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.diag-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
 /* Responsive Tablet & Mobile Sidebar Drawer */
 @media (max-width: 920px) {
   .admin-sidebar {
@@ -1048,7 +1221,9 @@ body {
   .form-row,
   .form-row.has-translate,
   .color-grid,
-  .rte-img-grid {
+  .rte-img-grid,
+  .health-cards,
+  .health-bottom-grid {
     grid-template-columns: 1fr;
   }
 

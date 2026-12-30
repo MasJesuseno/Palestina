@@ -1,0 +1,170 @@
+<%- include('layout-start') %>
+
+<div class="page-head">
+  <div>
+    <h1>Informasi Kesehatan Sistem &amp; Server</h1>
+    <p>Pantau kondisi aplikasi Node.js, koneksi database MySQL, CPU, RAM, kapasitas disk, dan pemeriksaan keamanan secara real-time.</p>
+  </div>
+  <div class="actions-cell">
+    <a href="/admin/system-health" class="btn-admin btn-admin-primary">Segarkan Data</a>
+    <a href="/api/health" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline">JSON Health &nearr;</a>
+  </div>
+</div>
+
+<!-- Banner Status Keseluruhan -->
+<div class="health-banner health-banner-<%= health.overallStatus %>" role="status">
+  <div class="health-banner-main">
+    <span class="health-dot health-dot-<%= health.overallStatus %>" aria-hidden="true"></span>
+    <div>
+      <strong>
+        <% if (health.overallStatus === 'healthy') { %>
+          Seluruh Sistem &amp; Server Berjalan Normal (Sehat)
+        <% } else if (health.overallStatus === 'warning') { %>
+          Sistem Berjalan Normal dengan Beberapa Peringatan
+        <% } else { %>
+          Terdeteksi Gangguan pada Layanan Sistem
+        <% } %>
+      </strong>
+      <span>Diperiksa pada <%= new Date(health.checkedAt).toLocaleString('id-ID') %> &bull; Host: <code><%= health.server.hostname %></code> &bull; Env: <code><%= health.app.env %></code></span>
+    </div>
+  </div>
+</div>
+
+<!-- 4 Kartu Metrik Utama -->
+<div class="health-cards">
+  <!-- Aplikasi -->
+  <section class="health-card">
+    <div class="health-card-head">
+      <h2>Aplikasi Node.js</h2>
+      <span class="pill pill-green">Online</span>
+    </div>
+    <dl class="kv-list">
+      <div><dt>Runtime</dt><dd><code><%= health.app.nodeVersion %></code></dd></div>
+      <div><dt>Uptime Proses</dt><dd><%= health.app.uptimeText %></dd></div>
+      <div><dt>PID / Env</dt><dd><code><%= health.app.pid %></code> &bull; <code><%= health.app.env %></code></dd></div>
+      <div><dt>Memori Proses (RSS)</dt><dd><%= health.app.rssText %> (Heap: <%= health.app.heapUsedText %> / <%= health.app.heapTotalText %>)</dd></div>
+    </dl>
+  </section>
+
+  <!-- Database MySQL -->
+  <section class="health-card">
+    <div class="health-card-head">
+      <h2>Database MySQL</h2>
+      <span class="pill <%= health.database.healthy ? 'pill-green' : 'pill-red' %>">
+        <%= health.database.healthy ? 'Terhubung' : 'Terputus' %>
+      </span>
+    </div>
+    <dl class="kv-list">
+      <div><dt>Versi Server</dt><dd><%= health.database.version %></dd></div>
+      <div><dt>Latensi Query</dt><dd><strong><%= health.database.latencyMs %> ms</strong></dd></div>
+      <div><dt>Database / Host</dt><dd><code><%= health.database.database %></code> @ <code><%= health.database.host %></code></dd></div>
+      <div><dt>Ukuran / Pool</dt><dd><%= health.database.sizeMb %> MB &bull; Limit Pool: <%= health.database.poolLimit %></dd></div>
+    </dl>
+  </section>
+
+  <!-- RAM & CPU Server -->
+  <section class="health-card">
+    <div class="health-card-head">
+      <h2>RAM &amp; CPU Server</h2>
+      <span class="pill <%= health.server.memPercent >= 90 ? 'pill-red' : health.server.memPercent >= 75 ? 'pill-amber' : 'pill-green' %>">
+        RAM <%= health.server.memPercent %>%
+      </span>
+    </div>
+    <div class="meter-block">
+      <div class="meter-label">
+        <span>Memori Terpakai</span>
+        <strong><%= health.server.memUsedText %> / <%= health.server.memTotalText %></strong>
+      </div>
+      <meter class="health-meter" min="0" max="100" low="70" high="88" optimum="30" value="<%= health.server.memPercent %>"></meter>
+    </div>
+    <dl class="kv-list">
+      <div><dt>CPU</dt><dd><%= health.server.cpuCores %> Core — <%= health.server.cpuModel %></dd></div>
+      <div><dt>Load Average (1/5/15m)</dt><dd><code><%= health.server.loadAvg.join(' / ') %></code></dd></div>
+      <div><dt>Uptime OS</dt><dd><%= health.server.uptimeText %> (<%= health.server.platform %>)</dd></div>
+    </dl>
+  </section>
+
+  <!-- Penyimpanan Disk & Uploads -->
+  <section class="health-card">
+    <div class="health-card-head">
+      <h2>Penyimpanan Disk</h2>
+      <% if (health.server.disk) { %>
+      <span class="pill <%= health.server.disk.percent >= 90 ? 'pill-red' : health.server.disk.percent >= 75 ? 'pill-amber' : 'pill-green' %>">
+        Disk <%= health.server.disk.percent %>%
+      </span>
+      <% } else { %>
+      <span class="pill pill-gray">N/A</span>
+      <% } %>
+    </div>
+    <% if (health.server.disk) { %>
+    <div class="meter-block">
+      <div class="meter-label">
+        <span>Kapasitas Terpakai</span>
+        <strong><%= health.server.disk.usedText %> / <%= health.server.disk.totalText %></strong>
+      </div>
+      <meter class="health-meter" min="0" max="100" low="70" high="88" optimum="30" value="<%= health.server.disk.percent %>"></meter>
+    </div>
+    <% } %>
+    <dl class="kv-list">
+      <% if (health.server.disk) { %>
+      <div><dt>Ruang Tersisa</dt><dd><strong><%= health.server.disk.freeText %></strong></dd></div>
+      <% } %>
+      <div><dt>Upload Berita</dt><dd><%= health.server.uploadsCount %> file (<%= health.server.uploadsSizeText %>)</dd></div>
+      <div><dt>Izin Tulis Upload</dt><dd><%= health.server.uploadsWritable ? 'Dapat ditulis (Writable)' : 'Read-only (Periksa izin folder)' %></dd></div>
+    </dl>
+  </section>
+</div>
+
+<!-- Pemeriksaan Diagnostik & Ringkasan Tabel MySQL -->
+<div class="health-bottom-grid">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Checklist Kesehatan &amp; Keamanan</h2>
+    </div>
+    <ul class="diag-list">
+      <% health.checks.forEach(function(chk) { %>
+      <li class="diag-item">
+        <div>
+          <strong><%= chk.name %></strong>
+          <div class="sub-text"><%= chk.detail %></div>
+        </div>
+        <span class="pill <%= !chk.ok ? 'pill-red' : chk.warn ? 'pill-amber' : 'pill-green' %>">
+          <%= !chk.ok ? 'Gagal' : chk.warn ? 'Peringatan' : 'OK' %>
+        </span>
+      </li>
+      <% }); %>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Statistik Tabel Database (<code><%= health.database.database %></code>)</h2>
+    </div>
+    <% if (!health.database.tables.length) { %>
+    <p class="sub-text">Data statistik tabel belum tersedia.</p>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Nama Tabel</th>
+            <th>Perkiraan Baris</th>
+            <th>Ukuran</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% health.database.tables.forEach(function(tbl) { %>
+          <tr>
+            <td><code><%= tbl.table_name %></code></td>
+            <td><%= tbl.approx_rows ?? 0 %></td>
+            <td><%= tbl.size_kb ?? 0 %> KB</td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </section>
+</div>
+
+<%- include('layout-end') %>

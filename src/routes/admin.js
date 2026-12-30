@@ -26,6 +26,7 @@ const {
 } = require('../utils/sanitize');
 const { buildDonationUrl } = require('../utils/utm');
 const { translateText } = require('../utils/translate');
+const { collectSystemHealth } = require('../utils/systemHealth');
 
 const adminRepo = require('../repositories/adminRepo');
 const programRepo = require('../repositories/programRepo');
@@ -923,6 +924,33 @@ router.post('/settings/reset', verifyCsrfToken, async (req, res, next) => {
     return res.redirect('/admin/settings?msg=Pengaturan+web+berhasil+dikembalikan+ke+default');
   } catch (err) {
     return next(err);
+  }
+});
+
+// ===========================================================================
+// INFORMASI KESEHATAN SISTEM & SERVER (/admin/system-health)
+// ===========================================================================
+router.get('/system-health', async (req, res, next) => {
+  try {
+    const health = await collectSystemHealth();
+    res.render('admin/system-health', {
+      title: 'Informasi Kesehatan Sistem',
+      activeMenu: 'system-health',
+      health,
+      flash: req.query.msg || null,
+      flashError: req.query.err || null,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/api/system-health', async (req, res, next) => {
+  try {
+    const health = await collectSystemHealth();
+    res.json({ data: health });
+  } catch (err) {
+    next(err);
   }
 });
 

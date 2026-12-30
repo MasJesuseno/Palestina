@@ -425,6 +425,7 @@ async function runHttpSmokeTests() {
       '/admin/faqs',
       '/admin/faqs/new',
       '/admin/settings',
+      '/admin/system-health',
     ];
     for (const r of adminRoutes) {
       const resp = await httpRequest(port, r, { headers: adminHeaders });
@@ -432,6 +433,11 @@ async function runHttpSmokeTests() {
       assert.ok(resp.body.includes('name="_csrf"'), `Route admin ${r} wajib menyertakan CSRF token`);
       assert.ok(resp.headers['cache-control'].includes('no-store'), `Route admin ${r} wajib no-store`);
     }
+
+    const adminHealthApi = await httpRequest(port, '/admin/api/system-health', { headers: adminHeaders });
+    assert.strictEqual(adminHealthApi.status, 200);
+    const adminHealthJson = JSON.parse(adminHealthApi.body);
+    assert.ok(adminHealthJson.data && adminHealthJson.data.app && adminHealthJson.data.server && adminHealthJson.data.database);
 
     // Dynamic Theme CSS & Public Settings API check
     const themeCss = await httpRequest(port, '/theme.css');
