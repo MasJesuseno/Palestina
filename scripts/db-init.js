@@ -47,11 +47,14 @@ async function run() {
   const schemaPath = path.join(__dirname, '..', 'database', 'schema.sql');
   const seedPath = path.join(__dirname, '..', 'database', 'seed.sql');
 
+  const isLocalDb = env.db.host === '127.0.0.1' || env.db.host === 'localhost';
   const conn = await mysql.createConnection({
     host: env.db.host,
     port: env.db.port,
     user: env.db.user,
     password: env.db.password,
+    allowPublicKeyRetrieval:
+      process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true' || isLocalDb,
     multipleStatements: true,
     charset: 'utf8mb4',
   });
