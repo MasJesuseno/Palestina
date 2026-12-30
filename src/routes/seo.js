@@ -44,22 +44,43 @@ function renderBilingualUrlPair({ idPath, enPath, lastmod, changefreq, priority 
 }
 
 // ---------------------------------------------------------------------------
-// GET /robots.txt
+// GET /robots.txt (mengikuti saklar seo_allow_indexing & aturan tambahan dari Admin SEO)
 // ---------------------------------------------------------------------------
 router.get('/robots.txt', (req, res) => {
+  const rawSettings = res.locals.rawSettings || {};
   res.type('text/plain; charset=utf-8');
-  res.set('Cache-Control', 'public, max-age=3600');
+  res.set('Cache-Control', 'public, max-age=600');
+
+  if (rawSettings.seo_allow_indexing === '0') {
+    return res.send(
+      [
+        '# Indexing dinonaktifkan melalui Panel Admin (Pengaturan SEO)',
+        'User-agent: *',
+        'Disallow: /',
+        '',
+      ].join('\n')
+    );
+  }
+
   const lines = [
     'User-agent: *',
     'Allow: /',
     'Disallow: /admin',
     'Disallow: /admin/',
     'Disallow: /api/',
-    '',
-    `Sitemap: ${env.siteUrl}/sitemap.xml`,
-    '',
   ];
-  res.send(lines.join('\n'));
+
+  if (rawSettings.seo_robots_extra && String(rawSettings.seo_robots_extra).trim()) {
+    lines.push('');
+    lines.push('# Aturan tambahan dari Pengaturan SEO');
+    lines.push(String(rawSettings.seo_robots_extra).trim());
+  }
+
+  lines.push('');
+  lines.push(`Sitemap: ${env.siteUrl}/sitemap.xml`);
+  lines.push('');
+
+  return res.send(lines.join('\n'));
 });
 
 // ---------------------------------------------------------------------------

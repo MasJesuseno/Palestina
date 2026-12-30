@@ -95,8 +95,8 @@ async function handleHome(req, res, next) {
     res.locals.switchPaths = switchPaths;
 
     const meta = buildMeta({
-      title: settings.site_tagline,
-      description: settings.meta_description,
+      title: settings.seo_home_title || settings.site_tagline,
+      description: settings.seo_home_description || settings.meta_description,
       canonicalPath: switchPaths[lang],
       alternates: switchPaths,
       lang,
@@ -164,9 +164,10 @@ async function handleNewsList(req, res, next) {
     res.locals.switchPaths = switchPaths;
 
     const pageNumSuffix = newsPage.page > 1 ? ` - ${t.pageSuffix} ${newsPage.page}` : '';
+    const defaultNewsTitle = settings.seo_news_title || t.newsArchiveTitle;
     const pageTitle = activeProgram
       ? `${t.newsArchiveTitleProgPrefix}: ${activeProgram.title}${pageNumSuffix}`
-      : `${t.newsArchiveTitle}${pageNumSuffix}`;
+      : `${defaultNewsTitle}${pageNumSuffix}`;
 
     const meta = buildMeta({
       title: pageTitle,
@@ -174,7 +175,7 @@ async function handleNewsList(req, res, next) {
         ? lang === 'en'
           ? `Latest field reports and aid distribution updates for ${activeProgram.title} by ${settings.site_brand_sub || 'Dompet Dhuafa'}.`
           : `Kabar terkini dan laporan distribusi program ${activeProgram.title} oleh ${settings.site_brand_sub || 'Dompet Dhuafa'} untuk masyarakat Palestina.`
-        : t.newsArchiveSub,
+        : settings.seo_news_description || t.newsArchiveSub,
       canonicalPath: switchPaths[lang],
       alternates: switchPaths,
       lang,
@@ -342,14 +343,18 @@ async function handleGallery(req, res, next) {
     });
     res.locals.switchPaths = switchPaths;
 
-    const pageTitle =
-      tab === 'video'
-        ? `${t.galleryTabVideo} - ${settings.site_name}${activeProgram ? ` (${activeProgram.title})` : ''}`
-        : `${t.galleryTabPhoto} - ${settings.site_name}${activeProgram ? ` (${activeProgram.title})` : ''}`;
+    const baseGalleryTitle =
+      settings.seo_gallery_title ||
+      (tab === 'video'
+        ? `${t.galleryTabVideo} - ${settings.site_name}`
+        : `${t.galleryTabPhoto} - ${settings.site_name}`);
+    const pageTitle = activeProgram ? `${baseGalleryTitle} (${activeProgram.title})` : baseGalleryTitle;
 
     const meta = buildMeta({
       title: pageTitle,
-      description: `${t.gallerySubPrefix} digital.dompetdhuafa.org ${t.gallerySubSuffix}`,
+      description:
+        settings.seo_gallery_description ||
+        `${t.gallerySubPrefix} digital.dompetdhuafa.org ${t.gallerySubSuffix}`,
       canonicalPath: switchPaths[lang],
       alternates: switchPaths,
       lang,

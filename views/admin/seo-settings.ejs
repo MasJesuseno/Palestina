@@ -1,0 +1,234 @@
+<%- include('layout-start') %>
+
+<div class="page-head">
+  <div>
+    <h1>Pengaturan SEO Teknis &amp; Global</h1>
+    <p>Kelola kontrol indexing mesin pencari, verifikasi Google/Bing, GA4/GTM, profil organisasi JSON-LD, meta halaman utama (ID &amp; EN), dan Redirect Manager.</p>
+  </div>
+  <div class="actions-cell">
+    <a href="/robots.txt" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline">Cek robots.txt &nearr;</a>
+    <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline">Cek sitemap.xml &nearr;</a>
+  </div>
+</div>
+
+<!-- Tab Navigasi SEO -->
+<div class="admin-tabs" role="navigation" aria-label="Menu Pengaturan SEO">
+  <a href="/admin/seo" class="admin-tab <%= seoTab === 'global' ? 'is-active' : '' %>">Pengaturan SEO Global</a>
+  <a href="/admin/seo/redirects" class="admin-tab <%= seoTab === 'redirects' ? 'is-active' : '' %>">Redirect Manager 301/302 (<%= redirectCount %>)</a>
+</div>
+
+<form method="POST" action="/admin/seo" class="settings-stack">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <!-- 1. Kontrol Indexing & Robots.txt -->
+  <section class="panel settings-section">
+    <div class="panel-head">
+      <h2>1. Kontrol Indexing &amp; Robots.txt</h2>
+      <span class="pill <%= seoSettings.seo_allow_indexing === '1' ? 'pill-green' : 'pill-amber' %>">
+        <%= seoSettings.seo_allow_indexing === '1' ? 'Indexable (Produksi)' : 'Noindex Aktif (Staging)' %>
+      </span>
+    </div>
+    <div class="admin-form">
+      <div class="form-group form-check">
+        <label>
+          <input type="checkbox" name="seo_allow_indexing" value="1" <%= seoSettings.seo_allow_indexing === '1' ? 'checked' : '' %>>
+          Izinkan mesin pencari (Google, Bing, dll.) mengindeks situs ini
+        </label>
+        <span class="field-hint">
+          <strong>Tips Staging:</strong> Hilangkan centang di server staging (seperti <code>10.10.21.194</code>) agar situs otomatis mengirim <code>noindex, nofollow</code>, header <code>X-Robots-Tag</code>, dan <code>Disallow: /</code> pada <code>robots.txt</code>.
+        </span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="seo_title_separator">Pemisah Judul Halaman (Title Separator)</label>
+          <select id="seo_title_separator" name="seo_title_separator">
+            <option value="|" <%= seoSettings.seo_title_separator === '|' ? 'selected' : '' %>>|  (Contoh: Judul | Nama Web)</option>
+            <option value="-" <%= seoSettings.seo_title_separator === '-' ? 'selected' : '' %>>-  (Contoh: Judul - Nama Web)</option>
+            <option value="—" <%= seoSettings.seo_title_separator === '—' ? 'selected' : '' %>>—  (Contoh: Judul — Nama Web)</option>
+            <option value="•" <%= seoSettings.seo_title_separator === '•' ? 'selected' : '' %>>•  (Contoh: Judul • Nama Web)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="seo_robots_extra">Aturan Tambahan <code>robots.txt</code> (Opsional)</label>
+          <textarea id="seo_robots_extra" name="seo_robots_extra" rows="3" placeholder="Contoh:&#10;Disallow: /pencarian&#10;Crawl-delay: 2"><%= seoSettings.seo_robots_extra %></textarea>
+          <span class="field-hint">Hanya baris valid (<code>Disallow:</code>, <code>Allow:</code>, <code>User-agent:</code>, <code>Crawl-delay:</code>) yang akan ditambahkan saat indexing aktif.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Verifikasi Webmaster & Analitik -->
+  <section class="panel settings-section">
+    <div class="panel-head">
+      <h2>2. Verifikasi Webmaster &amp; Analitik (GA4 / GTM)</h2>
+    </div>
+    <div class="admin-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="seo_google_verification">Google Search Console Verification Code</label>
+          <input type="text" id="seo_google_verification" name="seo_google_verification" value="<%= seoSettings.seo_google_verification %>" maxlength="120" placeholder="Isi nilai content dari meta google-site-verification">
+        </div>
+        <div class="form-group">
+          <label for="seo_bing_verification">Bing Webmaster Verification Code</label>
+          <input type="text" id="seo_bing_verification" name="seo_bing_verification" value="<%= seoSettings.seo_bing_verification %>" maxlength="120" placeholder="Isi nilai content dari meta msvalidate.01">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="seo_ga4_id">Google Analytics 4 Measurement ID</label>
+          <input type="text" id="seo_ga4_id" name="seo_ga4_id" value="<%= seoSettings.seo_ga4_id %>" maxlength="30" placeholder="Contoh: G-XXXXXXXXXX">
+          <span class="field-hint">Kosongkan jika tidak dipakai (0 skrip pihak ketiga dimuat).</span>
+        </div>
+        <div class="form-group">
+          <label for="seo_gtm_id">Google Tag Manager Container ID</label>
+          <input type="text" id="seo_gtm_id" name="seo_gtm_id" value="<%= seoSettings.seo_gtm_id %>" maxlength="30" placeholder="Contoh: GTM-XXXXXXX">
+          <span class="field-hint">Dimuat secara asynchronous &amp; patuh CSP tanpa inline script.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Profil Organisasi & Media Sosial (JSON-LD sameAs & Twitter) -->
+  <section class="panel settings-section">
+    <div class="panel-head">
+      <h2>3. Profil Organisasi &amp; Media Sosial (JSON-LD <code>Organization</code>)</h2>
+    </div>
+    <div class="admin-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="seo_twitter_handle">Twitter / X Handle (<code>twitter:site</code>)</label>
+          <input type="text" id="seo_twitter_handle" name="seo_twitter_handle" value="<%= seoSettings.seo_twitter_handle %>" maxlength="40" placeholder="@dompetdhuafaorg">
+        </div>
+        <div class="form-group">
+          <label for="seo_social_instagram">Instagram Resmi (HTTPS)</label>
+          <input type="url" id="seo_social_instagram" name="seo_social_instagram" value="<%= seoSettings.seo_social_instagram %>" maxlength="300" placeholder="https://www.instagram.com/dompetdhuafaorg/">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="seo_social_youtube">YouTube Resmi (HTTPS)</label>
+          <input type="url" id="seo_social_youtube" name="seo_social_youtube" value="<%= seoSettings.seo_social_youtube %>" maxlength="300" placeholder="https://www.youtube.com/@DompetDhuafaTV">
+        </div>
+        <div class="form-group">
+          <label for="seo_social_facebook">Facebook Resmi (HTTPS)</label>
+          <input type="url" id="seo_social_facebook" name="seo_social_facebook" value="<%= seoSettings.seo_social_facebook %>" maxlength="300" placeholder="https://www.facebook.com/DompetDhuafaID">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="seo_social_twitter">URL Profil X / Twitter (HTTPS)</label>
+          <input type="url" id="seo_social_twitter" name="seo_social_twitter" value="<%= seoSettings.seo_social_twitter %>" maxlength="300" placeholder="https://x.com/dompetdhuafaorg">
+        </div>
+        <div class="form-group">
+          <label for="seo_social_tiktok">TikTok Resmi (HTTPS)</label>
+          <input type="url" id="seo_social_tiktok" name="seo_social_tiktok" value="<%= seoSettings.seo_social_tiktok %>" maxlength="300" placeholder="https://www.tiktok.com/@dompetdhuafaorg">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="seo_org_phone">Telepon / Call Center (ContactPoint JSON-LD)</label>
+          <input type="text" id="seo_org_phone" name="seo_org_phone" value="<%= seoSettings.seo_org_phone %>" maxlength="40" placeholder="Contoh: +62-21-7416050">
+        </div>
+        <div class="form-group">
+          <label for="seo_org_email">Email Resmi Layanan Donatur</label>
+          <input type="text" id="seo_org_email" name="seo_org_email" value="<%= seoSettings.seo_org_email %>" maxlength="120" placeholder="Contoh: layanan@dompetdhuafa.org">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Override Meta SEO per Halaman Utama (ID & EN) -->
+  <section class="panel settings-section">
+    <div class="panel-head">
+      <h2>4. Meta SEO Khusus Halaman Utama, Berita &amp; Galeri (Opsional, ID &amp; EN)</h2>
+    </div>
+    <p class="field-hint">Kosongkan kolom jika ingin memakai judul &amp; deskripsi default otomatis dari Pengaturan Web.</p>
+    <div class="admin-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="seo_home_title">SEO Title Beranda (ID)</label>
+          <input type="text" id="seo_home_title" name="seo_home_title" value="<%= seoSettings.seo_home_title %>" maxlength="160" placeholder="Default: Tagline Utama">
+        </div>
+        <div class="form-group">
+          <label for="seo_home_title_en">Homepage SEO Title (EN)</label>
+          <input type="text" id="seo_home_title_en" name="seo_home_title_en" value="<%= seoSettings.seo_home_title_en %>" maxlength="160" placeholder="Default: Main Tagline (EN)">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="seo_home_description">SEO Description Beranda (ID)</label>
+          <textarea id="seo_home_description" name="seo_home_description" rows="2" maxlength="320" placeholder="Default: Meta Description Pengaturan Web"><%= seoSettings.seo_home_description %></textarea>
+        </div>
+        <div class="form-group">
+          <label for="seo_home_description_en">Homepage SEO Description (EN)</label>
+          <textarea id="seo_home_description_en" name="seo_home_description_en" rows="2" maxlength="320" placeholder="Default: Web Settings Meta Description (EN)"><%= seoSettings.seo_home_description_en %></textarea>
+        </div>
+      </div>
+
+      <hr class="form-divider">
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="seo_news_title">SEO Title Arsip Berita (ID)</label>
+          <input type="text" id="seo_news_title" name="seo_news_title" value="<%= seoSettings.seo_news_title %>" maxlength="160" placeholder="Default: Berita &amp; Laporan Penyaluran Palestina">
+        </div>
+        <div class="form-group">
+          <label for="seo_news_title_en">News Archive SEO Title (EN)</label>
+          <input type="text" id="seo_news_title_en" name="seo_news_title_en" value="<%= seoSettings.seo_news_title_en %>" maxlength="160" placeholder="Default: Palestine Relief News &amp; Field Reports">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="seo_news_description">SEO Description Arsip Berita (ID)</label>
+          <textarea id="seo_news_description" name="seo_news_description" rows="2" maxlength="320"><%= seoSettings.seo_news_description %></textarea>
+        </div>
+        <div class="form-group">
+          <label for="seo_news_description_en">News Archive SEO Description (EN)</label>
+          <textarea id="seo_news_description_en" name="seo_news_description_en" rows="2" maxlength="320"><%= seoSettings.seo_news_description_en %></textarea>
+        </div>
+      </div>
+
+      <hr class="form-divider">
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="seo_gallery_title">SEO Title Halaman Galeri (ID)</label>
+          <input type="text" id="seo_gallery_title" name="seo_gallery_title" value="<%= seoSettings.seo_gallery_title %>" maxlength="160" placeholder="Default: Galeri Foto / Video">
+        </div>
+        <div class="form-group">
+          <label for="seo_gallery_title_en">Gallery SEO Title (EN)</label>
+          <input type="text" id="seo_gallery_title_en" name="seo_gallery_title_en" value="<%= seoSettings.seo_gallery_title_en %>" maxlength="160" placeholder="Default: Photo / Video Gallery">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="seo_gallery_description">SEO Description Halaman Galeri (ID)</label>
+          <textarea id="seo_gallery_description" name="seo_gallery_description" rows="2" maxlength="320"><%= seoSettings.seo_gallery_description %></textarea>
+        </div>
+        <div class="form-group">
+          <label for="seo_gallery_description_en">Gallery SEO Description (EN)</label>
+          <textarea id="seo_gallery_description_en" name="seo_gallery_description_en" rows="2" maxlength="320"><%= seoSettings.seo_gallery_description_en %></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="settings-footer-bar">
+    <button type="submit" class="btn-admin btn-admin-primary btn-admin-lg">Simpan Pengaturan SEO</button>
+  </div>
+</form>
+
+<form method="POST" action="/admin/seo/reset" class="reset-form" data-confirm="Kembalikan pengaturan SEO global ke nilai default?">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <button type="submit" class="btn-admin btn-admin-outline">Reset Pengaturan SEO ke Default</button>
+</form>
+
+<%- include('layout-end') %>

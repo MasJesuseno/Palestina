@@ -1,0 +1,69 @@
+<%- include('layout-start') %>
+
+<div class="page-head">
+  <div>
+    <h1>Redirect Manager (301 / 302)</h1>
+    <p>Kelola pengalihan URL permanen (<code>301</code>) untuk menjaga peringkat SEO saat slug berubah, atau shortlink kampanye sementara (<code>302</code>).</p>
+  </div>
+  <a href="/admin/seo/redirects/new" class="btn-admin btn-admin-primary">+ Tambah Redirect</a>
+</div>
+
+<div class="admin-tabs" role="navigation" aria-label="Menu Pengaturan SEO">
+  <a href="/admin/seo" class="admin-tab <%= seoTab === 'global' ? 'is-active' : '' %>">Pengaturan SEO Global</a>
+  <a href="/admin/seo/redirects" class="admin-tab <%= seoTab === 'redirects' ? 'is-active' : '' %>">Redirect Manager 301/302 (<%= redirectCount %>)</a>
+</div>
+
+<div class="panel">
+  <% if (!redirects.length) { %>
+  <p>Belum ada aturan redirect. Klik <strong>+ Tambah Redirect</strong> untuk membuat pengalihan URL atau shortlink kampanye.</p>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Path Sumber</th>
+          <th>URL Tujuan</th>
+          <th>Tipe</th>
+          <th>Hits</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% redirects.forEach(function(r) { %>
+        <tr>
+          <td>
+            <code><%= r.source_path %></code>
+            <% if (r.notes) { %>
+            <div class="sub-text"><%= r.notes %></div>
+            <% } %>
+          </td>
+          <td class="sub-text"><code><%= r.target_url %></code></td>
+          <td>
+            <span class="pill <%= Number(r.status_code) === 301 ? 'pill-green' : 'pill-amber' %>">
+              <%= r.status_code %>
+            </span>
+          </td>
+          <td><strong><%= r.hit_count %></strong></td>
+          <td>
+            <span class="pill <%= r.is_active ? 'pill-green' : 'pill-gray' %>">
+              <%= r.is_active ? 'Aktif' : 'Nonaktif' %>
+            </span>
+          </td>
+          <td class="actions-cell">
+            <a href="<%= r.source_path %>" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline">Uji</a>
+            <a href="/admin/seo/redirects/<%= r.id %>/edit" class="btn-admin btn-admin-outline">Edit</a>
+            <form method="POST" action="/admin/seo/redirects/<%= r.id %>/delete" data-confirm="Hapus aturan redirect ini?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn-admin btn-admin-danger">Hapus</button>
+            </form>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</div>
+
+<%- include('layout-end') %>

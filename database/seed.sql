@@ -454,7 +454,34 @@ VALUES
   ('footer_copyright', 'Dompet Dhuafa - Presented with ❤️ by the Digital Development Division'),
   ('footer_copyright_en', 'Dompet Dhuafa - Presented with ❤️ by the Digital Development Division'),
   ('footer_tagline', 'Transparan • Amanah • Berkelanjutan'),
-  ('footer_tagline_en', 'Transparent • Accountable • Sustainable')
+  ('footer_tagline_en', 'Transparent • Accountable • Sustainable'),
+  ('seo_allow_indexing', '1'),
+  ('seo_title_separator', '|'),
+  ('seo_google_verification', ''),
+  ('seo_bing_verification', ''),
+  ('seo_ga4_id', ''),
+  ('seo_gtm_id', ''),
+  ('seo_twitter_handle', '@dompetdhuafaorg'),
+  ('seo_social_instagram', 'https://www.instagram.com/dompetdhuafaorg/'),
+  ('seo_social_youtube', 'https://www.youtube.com/@DompetDhuafaTV'),
+  ('seo_social_facebook', 'https://www.facebook.com/DompetDhuafaID'),
+  ('seo_social_twitter', 'https://x.com/dompetdhuafaorg'),
+  ('seo_social_tiktok', ''),
+  ('seo_org_phone', ''),
+  ('seo_org_email', ''),
+  ('seo_home_title', ''),
+  ('seo_home_title_en', ''),
+  ('seo_home_description', ''),
+  ('seo_home_description_en', ''),
+  ('seo_news_title', ''),
+  ('seo_news_title_en', ''),
+  ('seo_news_description', ''),
+  ('seo_news_description_en', ''),
+  ('seo_gallery_title', ''),
+  ('seo_gallery_title_en', ''),
+  ('seo_gallery_description', ''),
+  ('seo_gallery_description_en', ''),
+  ('seo_robots_extra', '')
 ON DUPLICATE KEY UPDATE
   setting_value = setting_value;
 
@@ -500,3 +527,17 @@ VALUES
 ON DUPLICATE KEY UPDATE
   question_en = COALESCE(NULLIF(question_en, ''), VALUES(question_en)),
   answer_en = COALESCE(NULLIF(answer_en, ''), VALUES(answer_en));
+
+-- 8. Contoh Redirect / Shortlink Kampanye
+INSERT INTO seo_redirects (id, source_path, target_url, status_code, is_active, notes)
+VALUES
+  (
+    1,
+    '/donasi',
+    'https://digital.dompetdhuafa.org/donasi/palestina?utm_source=microsite_palestina&utm_medium=shortlink&utm_campaign=program-palestina',
+    302,
+    1,
+    'Shortlink kampanye cepat ke portal donasi resmi Dompet Dhuafa'
+  )
+ON DUPLICATE KEY UPDATE
+  id = id;

@@ -676,6 +676,119 @@
     });
   }
 
+  // 8. Live Google SERP Preview & Penghitung Karakter SEO pada Form Berita
+  function slugifyClient(str) {
+    return String(str || '')
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s-]/g, '')
+      .trim()
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .slice(0, 160);
+  }
+
+  function initSerpPreview() {
+    var box = document.querySelector('[data-serp-box]');
+    if (!box) return;
+
+    var siteUrl = box.getAttribute('data-site-url') || '';
+    var siteName = box.getAttribute('data-site-name') || '';
+    var sep = box.getAttribute('data-sep') || '|';
+
+    var fields = {
+      slug: document.getElementById('slug'),
+      title: document.getElementById('title'),
+      title_en: document.getElementById('title_en'),
+      excerpt: document.getElementById('excerpt'),
+      excerpt_en: document.getElementById('excerpt_en'),
+      seo_title: document.getElementById('seo_title'),
+      seo_title_en: document.getElementById('seo_title_en'),
+      seo_description: document.getElementById('seo_description'),
+      seo_description_en: document.getElementById('seo_description_en'),
+    };
+
+    var counters = document.querySelectorAll('[data-counter-for]');
+
+    function updateSerp() {
+      var slugVal =
+        (fields.slug && fields.slug.value.trim()) ||
+        slugifyClient(fields.title && fields.title.value) ||
+        'judul-berita-anda';
+
+      var rawTitleId =
+        (fields.seo_title && fields.seo_title.value.trim()) ||
+        (fields.title && fields.title.value.trim()) ||
+        'Judul Berita Anda';
+      var rawTitleEn =
+        (fields.seo_title_en && fields.seo_title_en.value.trim()) ||
+        (fields.title_en && fields.title_en.value.trim()) ||
+        rawTitleId;
+
+      var rawDescId =
+        (fields.seo_description && fields.seo_description.value.trim()) ||
+        (fields.excerpt && fields.excerpt.value.trim()) ||
+        'Ringkasan artikel akan tampil di sini pada hasil pencarian Google.';
+      var rawDescEn =
+        (fields.seo_description_en && fields.seo_description_en.value.trim()) ||
+        (fields.excerpt_en && fields.excerpt_en.value.trim()) ||
+        rawDescId;
+
+      var elUrlId = box.querySelector('[data-serp-url-id]');
+      var elUrlEn = box.querySelector('[data-serp-url-en]');
+      var elTitleId = box.querySelector('[data-serp-title-id]');
+      var elTitleEn = box.querySelector('[data-serp-title-en]');
+      var elDescId = box.querySelector('[data-serp-desc-id]');
+      var elDescEn = box.querySelector('[data-serp-desc-en]');
+
+      if (elUrlId) elUrlId.textContent = siteUrl + '/berita/' + slugVal;
+      if (elUrlEn) elUrlEn.textContent = siteUrl + '/en/news/' + slugVal;
+      if (elTitleId) elTitleId.textContent = (rawTitleId + ' ' + sep + ' ' + siteName).slice(0, 72);
+      if (elTitleEn) elTitleEn.textContent = (rawTitleEn + ' ' + sep + ' ' + siteName).slice(0, 72);
+      if (elDescId) elDescId.textContent = rawDescId.slice(0, 165);
+      if (elDescEn) elDescEn.textContent = rawDescEn.slice(0, 165);
+
+      counters.forEach(function (badge) {
+        var primary = document.getElementById(badge.getAttribute('data-counter-for'));
+        var fallback = document.getElementById(badge.getAttribute('data-fallback-for') || '');
+        var min = Number(badge.getAttribute('data-min') || 0);
+        var max = Number(badge.getAttribute('data-max') || 160);
+        var txt = (primary && primary.value.trim()) || (fallback && fallback.value.trim()) || '';
+        var len = txt.length;
+        badge.textContent = len + ' / ' + max + ' kar';
+        badge.className = 'seo-counter';
+        if (len === 0) {
+          badge.classList.add('seo-counter-muted');
+        } else if (len >= min && len <= max) {
+          badge.classList.add('seo-counter-good');
+        } else if (len > max + 15) {
+          badge.classList.add('seo-counter-bad');
+        } else {
+          badge.classList.add('seo-counter-warn');
+        }
+      });
+    }
+
+    Object.keys(fields).forEach(function (k) {
+      if (fields[k]) {
+        fields[k].addEventListener('input', updateSerp);
+        fields[k].addEventListener('change', updateSerp);
+      }
+    });
+
+    // Perbarui SERP juga setelah tombol Auto-Translate selesai mengisi kolom EN
+    document.addEventListener('click', function (ev) {
+      if (ev.target.closest('.btn-translate, .translate-toolbar button')) {
+        setTimeout(updateSerp, 900);
+        setTimeout(updateSerp, 2200);
+      }
+    });
+
+    updateSerp();
+  }
+
   initRichTextEditors();
   initBilingualAutoTranslate();
+  initSerpPreview();
 })();

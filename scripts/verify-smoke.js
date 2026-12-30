@@ -425,6 +425,9 @@ async function runHttpSmokeTests() {
       '/admin/faqs',
       '/admin/faqs/new',
       '/admin/settings',
+      '/admin/seo',
+      '/admin/seo/redirects',
+      '/admin/seo/redirects/new',
       '/admin/system-health',
     ];
     for (const r of adminRoutes) {
@@ -432,6 +435,16 @@ async function runHttpSmokeTests() {
       assert.strictEqual(resp.status, 200, `Route admin ${r} harus mengembalikan HTTP 200`);
       assert.ok(resp.body.includes('name="_csrf"'), `Route admin ${r} wajib menyertakan CSRF token`);
       assert.ok(resp.headers['cache-control'].includes('no-store'), `Route admin ${r} wajib no-store`);
+    }
+
+    // Redirect Manager check (/donasi -> 302 ke portal donasi resmi)
+    if (!usingMockRepos) {
+      const redir = await httpRequest(port, '/donasi');
+      assert.strictEqual(redir.status, 302, 'Redirect /donasi harus mengembalikan HTTP 302');
+      assert.ok(
+        redir.headers.location && redir.headers.location.startsWith('https://digital.dompetdhuafa.org/'),
+        'Redirect /donasi harus mengarah ke digital.dompetdhuafa.org'
+      );
     }
 
     const adminHealthApi = await httpRequest(port, '/admin/api/system-health', { headers: adminHeaders });

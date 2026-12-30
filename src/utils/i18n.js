@@ -322,6 +322,12 @@ function localizeSettings(rawSettings, lang) {
     footer_description: pickLang(rawSettings, 'footer_description', l),
     footer_copyright: pickLang(rawSettings, 'footer_copyright', l),
     footer_tagline: pickLang(rawSettings, 'footer_tagline', l),
+    seo_home_title: pickLang(rawSettings, 'seo_home_title', l),
+    seo_home_description: pickLang(rawSettings, 'seo_home_description', l),
+    seo_news_title: pickLang(rawSettings, 'seo_news_title', l),
+    seo_news_description: pickLang(rawSettings, 'seo_news_description', l),
+    seo_gallery_title: pickLang(rawSettings, 'seo_gallery_title', l),
+    seo_gallery_description: pickLang(rawSettings, 'seo_gallery_description', l),
   };
 }
 

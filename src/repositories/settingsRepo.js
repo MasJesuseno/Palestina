@@ -4,6 +4,7 @@ const { pool, query } = require('../config/db');
 const { sanitizeImageUrl } = require('../utils/sanitize');
 
 const DEFAULT_SETTINGS = Object.freeze({
+  // Pengaturan Umum & Tampilan Web
   site_name: 'Program Palestina',
   site_name_en: 'Palestine Relief Program',
   site_brand_sub: 'Dompet Dhuafa',
@@ -53,7 +54,112 @@ const DEFAULT_SETTINGS = Object.freeze({
   footer_copyright_en: 'Dompet Dhuafa - Presented with ❤️ by the Digital Development Division',
   footer_tagline: 'Transparan • Amanah • Berkelanjutan',
   footer_tagline_en: 'Transparent • Accountable • Sustainable',
+
+  // Pengaturan SEO Global
+  seo_allow_indexing: '1',
+  seo_title_separator: '|',
+  seo_google_verification: '',
+  seo_bing_verification: '',
+  seo_ga4_id: '',
+  seo_gtm_id: '',
+  seo_twitter_handle: '@dompetdhuafaorg',
+  seo_social_instagram: 'https://www.instagram.com/dompetdhuafaorg/',
+  seo_social_youtube: 'https://www.youtube.com/@DompetDhuafaTV',
+  seo_social_facebook: 'https://www.facebook.com/DompetDhuafaID',
+  seo_social_twitter: 'https://x.com/dompetdhuafaorg',
+  seo_social_tiktok: '',
+  seo_org_phone: '',
+  seo_org_email: '',
+  seo_home_title: '',
+  seo_home_title_en: '',
+  seo_home_description: '',
+  seo_home_description_en: '',
+  seo_news_title: '',
+  seo_news_title_en: '',
+  seo_news_description: '',
+  seo_news_description_en: '',
+  seo_gallery_title: '',
+  seo_gallery_title_en: '',
+  seo_gallery_description: '',
+  seo_gallery_description_en: '',
+  seo_robots_extra: '',
 });
+
+const GENERAL_SETTING_KEYS = [
+  'site_name',
+  'site_name_en',
+  'site_brand_sub',
+  'site_brand_sub_en',
+  'site_tagline',
+  'site_tagline_en',
+  'meta_description',
+  'meta_description_en',
+  'logo_url',
+  'favicon_url',
+  'hero_image_url',
+  'og_image_url',
+  'primary_color',
+  'primary_dark_color',
+  'accent_color',
+  'show_solidarity_bar',
+  'hero_kicker',
+  'hero_kicker_en',
+  'hero_lead',
+  'hero_lead_en',
+  'hero_cta_text',
+  'hero_cta_text_en',
+  'hero_stat1_label',
+  'hero_stat1_label_en',
+  'hero_stat1_value',
+  'hero_stat1_value_en',
+  'hero_stat2_label',
+  'hero_stat2_label_en',
+  'hero_stat2_value',
+  'hero_stat2_value_en',
+  'hero_stat3_label',
+  'hero_stat3_label_en',
+  'hero_stat3_value',
+  'hero_stat3_value_en',
+  'nav_cta_text',
+  'nav_cta_text_en',
+  'donation_default_path',
+  'footer_description',
+  'footer_description_en',
+  'footer_copyright',
+  'footer_copyright_en',
+  'footer_tagline',
+  'footer_tagline_en',
+];
+
+const SEO_SETTING_KEYS = [
+  'seo_allow_indexing',
+  'seo_title_separator',
+  'seo_google_verification',
+  'seo_bing_verification',
+  'seo_ga4_id',
+  'seo_gtm_id',
+  'seo_twitter_handle',
+  'seo_social_instagram',
+  'seo_social_youtube',
+  'seo_social_facebook',
+  'seo_social_twitter',
+  'seo_social_tiktok',
+  'seo_org_phone',
+  'seo_org_email',
+  'seo_home_title',
+  'seo_home_title_en',
+  'seo_home_description',
+  'seo_home_description_en',
+  'seo_news_title',
+  'seo_news_title_en',
+  'seo_news_description',
+  'seo_news_description_en',
+  'seo_gallery_title',
+  'seo_gallery_title_en',
+  'seo_gallery_description',
+  'seo_gallery_description_en',
+  'seo_robots_extra',
+];
 
 const ALLOWED_KEYS = Object.keys(DEFAULT_SETTINGS);
 const CACHE_TTL_MS = 30 * 1000;
@@ -99,6 +205,41 @@ function normalizeDonationPath(value) {
     // fallback below
   }
   return DEFAULT_SETTINGS.donation_default_path;
+}
+
+function sanitizeHttpsUrl(value) {
+  const trimmed = String(value || '').trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:') {
+      return parsed.toString().slice(0, 300);
+    }
+  } catch {
+    return '';
+  }
+  return '';
+}
+
+function sanitizeAnalyticsId(value, pattern) {
+  const trimmed = String(value || '').trim().toUpperCase();
+  return pattern.test(trimmed) ? trimmed : '';
+}
+
+function sanitizeTwitterHandle(value) {
+  const trimmed = String(value || '').trim();
+  if (!trimmed) return '';
+  const cleaned = trimmed.replace(/^@+/, '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 30);
+  return cleaned ? `@${cleaned}` : '';
+}
+
+function sanitizeRobotsExtra(value) {
+  const lines = String(value || '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => /^(?:Disallow|Allow|User-agent|Crawl-delay):/i.test(l))
+    .slice(0, 30);
+  return lines.join('\n');
 }
 
 function sanitizeSettingsInput(input = {}) {
@@ -163,6 +304,47 @@ function sanitizeSettingsInput(input = {}) {
   };
 }
 
+function sanitizeSeoSettingsInput(input = {}) {
+  const strOpt = (key, maxLen) => String(input[key] ?? '').trim().slice(0, maxLen);
+  const allowedSep = ['|', '-', '—', '•'];
+  const rawSep = String(input.seo_title_separator || '|').trim();
+
+  return {
+    seo_allow_indexing:
+      input.seo_allow_indexing === '1' ||
+      input.seo_allow_indexing === 'on' ||
+      input.seo_allow_indexing === true
+        ? '1'
+        : '0',
+    seo_title_separator: allowedSep.includes(rawSep) ? rawSep : '|',
+    seo_google_verification: strOpt('seo_google_verification', 120).replace(/[^A-Za-z0-9._-]/g, ''),
+    seo_bing_verification: strOpt('seo_bing_verification', 120).replace(/[^A-Za-z0-9._-]/g, ''),
+    seo_ga4_id: sanitizeAnalyticsId(input.seo_ga4_id, /^G-[A-Z0-9]{6,16}$/),
+    seo_gtm_id: sanitizeAnalyticsId(input.seo_gtm_id, /^GTM-[A-Z0-9]{4,14}$/),
+    seo_twitter_handle: sanitizeTwitterHandle(input.seo_twitter_handle),
+    seo_social_instagram: sanitizeHttpsUrl(input.seo_social_instagram),
+    seo_social_youtube: sanitizeHttpsUrl(input.seo_social_youtube),
+    seo_social_facebook: sanitizeHttpsUrl(input.seo_social_facebook),
+    seo_social_twitter: sanitizeHttpsUrl(input.seo_social_twitter),
+    seo_social_tiktok: sanitizeHttpsUrl(input.seo_social_tiktok),
+    seo_org_phone: strOpt('seo_org_phone', 40),
+    seo_org_email: strOpt('seo_org_email', 120),
+    seo_home_title: strOpt('seo_home_title', 160),
+    seo_home_title_en: strOpt('seo_home_title_en', 160),
+    seo_home_description: strOpt('seo_home_description', 320),
+    seo_home_description_en: strOpt('seo_home_description_en', 320),
+    seo_news_title: strOpt('seo_news_title', 160),
+    seo_news_title_en: strOpt('seo_news_title_en', 160),
+    seo_news_description: strOpt('seo_news_description', 320),
+    seo_news_description_en: strOpt('seo_news_description_en', 320),
+    seo_gallery_title: strOpt('seo_gallery_title', 160),
+    seo_gallery_title_en: strOpt('seo_gallery_title_en', 160),
+    seo_gallery_description: strOpt('seo_gallery_description', 320),
+    seo_gallery_description_en: strOpt('seo_gallery_description_en', 320),
+    seo_robots_extra: sanitizeRobotsExtra(input.seo_robots_extra),
+  };
+}
+
 function getFullSiteName(settings) {
   const s = settings || DEFAULT_SETTINGS;
   return s.site_brand_sub ? `${s.site_name} - ${s.site_brand_sub}` : s.site_name;
@@ -200,17 +382,16 @@ async function getSettings({ forceRefresh = false } = {}) {
   }
 }
 
-async function updateSettings(rawInput) {
-  const sanitized = sanitizeSettingsInput(rawInput);
+async function persistSettingEntries(entries) {
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
-    for (const key of ALLOWED_KEYS) {
+    for (const [key, value] of Object.entries(entries)) {
       await conn.execute(
         `INSERT INTO site_settings (setting_key, setting_value)
          VALUES (?, ?)
          ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
-        [key, sanitized[key]]
+        [key, String(value ?? '')]
       );
     }
     await conn.commit();
@@ -220,30 +401,54 @@ async function updateSettings(rawInput) {
   } finally {
     conn.release();
   }
-
   invalidateSettingsCache();
-  cachedSettings = sanitized;
-  cacheExpiresAt = Date.now() + CACHE_TTL_MS;
-  return sanitized;
+}
+
+async function updateSettings(rawInput) {
+  const sanitized = sanitizeSettingsInput(rawInput);
+  await persistSettingEntries(sanitized);
+  return getSettings({ forceRefresh: true });
+}
+
+async function updateSeoSettings(rawInput) {
+  const sanitized = sanitizeSeoSettingsInput(rawInput);
+  await persistSettingEntries(sanitized);
+  return getSettings({ forceRefresh: true });
 }
 
 async function resetSettings() {
-  return updateSettings({
-    ...DEFAULT_SETTINGS,
-    show_solidarity_bar: DEFAULT_SETTINGS.show_solidarity_bar === '1',
-  });
+  const generalDefaults = {};
+  for (const key of GENERAL_SETTING_KEYS) {
+    generalDefaults[key] = DEFAULT_SETTINGS[key];
+  }
+  await persistSettingEntries(generalDefaults);
+  return getSettings({ forceRefresh: true });
+}
+
+async function resetSeoSettings() {
+  const seoDefaults = {};
+  for (const key of SEO_SETTING_KEYS) {
+    seoDefaults[key] = DEFAULT_SETTINGS[key];
+  }
+  await persistSettingEntries(seoDefaults);
+  return getSettings({ forceRefresh: true });
 }
 
 module.exports = {
   DEFAULT_SETTINGS,
   ALLOWED_KEYS,
+  GENERAL_SETTING_KEYS,
+  SEO_SETTING_KEYS,
   normalizeHexColor,
   darkenHexColor,
   sanitizeSettingsInput,
+  sanitizeSeoSettingsInput,
   getFullSiteName,
   getSettings,
   getSettingsVersion,
   invalidateSettingsCache,
   updateSettings,
+  updateSeoSettings,
   resetSettings,
+  resetSeoSettings,
 };

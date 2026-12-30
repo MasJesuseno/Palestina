@@ -151,4 +151,22 @@ CREATE TABLE IF NOT EXISTS faqs (
   KEY idx_faqs_active_sort (is_active, sort_order, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ----------------------------------------------------------------------------
+-- 8. Tabel seo_redirects (Redirect Manager 301 / 302)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS seo_redirects (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  source_path VARCHAR(255) NOT NULL,
+  target_url VARCHAR(500) NOT NULL,
+  status_code SMALLINT UNSIGNED NOT NULL DEFAULT 301,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  hit_count INT UNSIGNED NOT NULL DEFAULT 0,
+  notes VARCHAR(255) DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_seo_redirects_source (source_path),
+  KEY idx_seo_redirects_active (is_active)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;

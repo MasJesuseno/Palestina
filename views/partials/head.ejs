@@ -6,6 +6,12 @@
   <title><%= meta.title %></title>
   <meta name="description" content="<%= meta.description %>">
   <meta name="robots" content="<%= meta.robots || 'index, follow' %>">
+  <% if (meta.googleVerification) { %>
+  <meta name="google-site-verification" content="<%= meta.googleVerification %>">
+  <% } %>
+  <% if (meta.bingVerification) { %>
+  <meta name="msvalidate.01" content="<%= meta.bingVerification %>">
+  <% } %>
   <meta name="theme-color" content="<%= settings.primary_color || '#006B3F' %>">
   <link rel="canonical" href="<%= meta.canonical %>">
   <% if (Array.isArray(meta.hreflangs) && meta.hreflangs.length) { %>
@@ -35,12 +41,19 @@
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="<%= meta.twitter.card %>">
+  <% if (meta.twitter.site) { %>
+  <meta name="twitter:site" content="<%= meta.twitter.site %>">
+  <% } %>
   <meta name="twitter:title" content="<%= meta.twitter.title %>">
   <meta name="twitter:description" content="<%= meta.twitter.description %>">
   <meta name="twitter:image" content="<%= meta.twitter.image %>">
 
   <link rel="stylesheet" href="/css/main.css">
   <link rel="stylesheet" href="/theme.css?v=<%= settingsVersion %>">
+
+  <% if (settings.seo_ga4_id || settings.seo_gtm_id) { %>
+  <script src="/js/analytics.js" data-ga4-id="<%= settings.seo_ga4_id || '' %>" data-gtm-id="<%= settings.seo_gtm_id || '' %>" defer></script>
+  <% } %>
 
   <% if (Array.isArray(jsonLdList) && jsonLdList.length) { %>
     <% jsonLdList.forEach(function(schemaObj) { %>

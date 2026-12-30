@@ -35,6 +35,7 @@ const photoRepo = require('../repositories/photoRepo');
 const videoRepo = require('../repositories/videoRepo');
 const settingsRepo = require('../repositories/settingsRepo');
 const faqRepo = require('../repositories/faqRepo');
+const redirectRepo = require('../repositories/redirectRepo');
 
 const router = express.Router();
 
@@ -922,6 +923,221 @@ router.post('/settings/reset', verifyCsrfToken, async (req, res, next) => {
   try {
     await settingsRepo.resetSettings();
     return res.redirect('/admin/settings?msg=Pengaturan+web+berhasil+dikembalikan+ke+default');
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// ===========================================================================
+// PENGATURAN SEO GLOBAL & REDIRECT MANAGER (/admin/seo)
+// ===========================================================================
+router.get('/seo', async (req, res, next) => {
+  try {
+    const [currentSettings, redirectCount] = await Promise.all([
+      settingsRepo.getSettings({ forceRefresh: true }),
+      redirectRepo.countRedirects(),
+    ]);
+    res.render('admin/seo-settings', {
+      title: 'Pengaturan SEO',
+      activeMenu: 'seo',
+      seoTab: 'global',
+      seoSettings: currentSettings,
+      redirectCount,
+      flash: req.query.msg || null,
+      flashError: req.query.err || null,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/seo', verifyCsrfToken, async (req, res, next) => {
+  try {
+    await settingsRepo.updateSeoSettings(req.body);
+    return res.redirect('/admin/seo?msg=Pengaturan+SEO+berhasil+disimpan');
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/seo/reset', verifyCsrfToken, async (req, res, next) => {
+  try {
+    await settingsRepo.resetSeoSettings();
+    return res.redirect('/admin/seo?msg=Pengaturan+SEO+dikembalikan+ke+default');
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// Redirect Manager CRUD (/admin/seo/redirects)
+router.get('/seo/redirects', async (req, res, next) => {
+  try {
+    const redirects = await redirectRepo.getAllRedirectsForAdmin();
+    res.render('admin/seo-redirects', {
+      title: 'Redirect Manager (301/302)',
+      activeMenu: 'seo',
+      seoTab: 'redirects',
+      redirects,
+      redirectCount: redirects.length,
+      flash: req.query.msg || null,
+      flashError: req.query.err || null,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/seo/redirects/new', async (req, res, next) => {
+  try {
+    const redirectCount = await redirectRepo.countRedirects();
+    res.render('admin/seo-redirect-form', {
+      title: 'Tambah Redirect URL',
+      activeMenu: 'seo',
+      seoTab: 'redirects',
+      redirectCount,
+      mode: 'create',
+      item: {
+        source_path: '',
+        target_url: '',
+        status_code: 301,
+        is_active: 1,
+        notes: '',
+      },
+      error: null,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/seo/redirects', verifyCsrfToken, async (req, res, next) => {
+  try {
+    const redirectCount = await redirectRepo.countRedirects();
+    const source_path = redirectRepo.normalizeSourcePath(req.body.source_path);
+    const target_url = redirectRepo.sanitizeRedirectTarget(req.body.target_url);
+    const status_code = Number(req.body.status_code) === 302 ? 302 : 301;
+    const is_active = req.body.is_active === '1' || req.body.is_active === 'on';
+    const notes = String(req.body.notes || '').trim().slice(0, 255);
+
+    let validationErr = null;
+    if (!source_path || !target_url) {
+      validationErr = 'Path sumber (contoh: /gaza) dan URL tujuan yang valid wajib diisi.';
+    } else if (redirectRepo.isProtectedPrefix(source_path)) {
+      validationErr = 'Path sistem (/admin, /api, /robots.txt, /sitemap.xml) tidak boleh dialihkan.';
+    } else if (source_path === redirectRepo.normalizeSourcePath(target_url)) {
+      validationErr = 'Path sumber dan tujuan tidak boleh sama (mencegah redirect loop).';
+    }
+
+    if (validationErr) {
+      return res.status(400).render('admin/seo-redirect-form', {
+        title: 'Tambah Redirect URL',
+        activeMenu: 'seo',
+        seoTab: 'redirects',
+        redirectCount,
+        mode: 'create',
+        item: { source_path: req.body.source_path, target_url: req.body.target_url, status_code, is_active: is_active ? 1 : 0, notes },
+        error: validationErr,
+      });
+    }
+
+    await redirectRepo.createRedirect({ source_path, target_url, status_code, is_active, notes });
+    return res.redirect('/admin/seo/redirects?msg=Redirect+berhasil+ditambahkan');
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      const redirectCount = await redirectRepo.countRedirects();
+      return res.status(400).render('admin/seo-redirect-form', {
+        title: 'Tambah Redirect URL',
+        activeMenu: 'seo',
+        seoTab: 'redirects',
+        redirectCount,
+        mode: 'create',
+        item: req.body,
+        error: 'Path sumber tersebut sudah terdaftar. Edit redirect yang ada atau gunakan path lain.',
+      });
+    }
+    return next(err);
+  }
+});
+
+router.get('/seo/redirects/:id/edit', async (req, res, next) => {
+  try {
+    const id = Number.parseInt(req.params.id, 10);
+    const [item, redirectCount] = await Promise.all([
+      redirectRepo.getRedirectById(id),
+      redirectRepo.countRedirects(),
+    ]);
+    if (!item) {
+      return res.redirect('/admin/seo/redirects?err=Redirect+tidak+ditemukan');
+    }
+    return res.render('admin/seo-redirect-form', {
+      title: 'Edit Redirect URL',
+      activeMenu: 'seo',
+      seoTab: 'redirects',
+      redirectCount,
+      mode: 'edit',
+      item,
+      error: null,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/seo/redirects/:id', verifyCsrfToken, async (req, res, next) => {
+  const id = Number.parseInt(req.params.id, 10);
+  try {
+    const redirectCount = await redirectRepo.countRedirects();
+    const source_path = redirectRepo.normalizeSourcePath(req.body.source_path);
+    const target_url = redirectRepo.sanitizeRedirectTarget(req.body.target_url);
+    const status_code = Number(req.body.status_code) === 302 ? 302 : 301;
+    const is_active = req.body.is_active === '1' || req.body.is_active === 'on';
+    const notes = String(req.body.notes || '').trim().slice(0, 255);
+
+    let validationErr = null;
+    if (!source_path || !target_url) {
+      validationErr = 'Path sumber dan URL tujuan yang valid wajib diisi.';
+    } else if (redirectRepo.isProtectedPrefix(source_path)) {
+      validationErr = 'Path sistem (/admin, /api, /robots.txt, /sitemap.xml) tidak boleh dialihkan.';
+    } else if (source_path === redirectRepo.normalizeSourcePath(target_url)) {
+      validationErr = 'Path sumber dan tujuan tidak boleh sama (mencegah redirect loop).';
+    }
+
+    if (validationErr) {
+      return res.status(400).render('admin/seo-redirect-form', {
+        title: 'Edit Redirect URL',
+        activeMenu: 'seo',
+        seoTab: 'redirects',
+        redirectCount,
+        mode: 'edit',
+        item: { id, source_path: req.body.source_path, target_url: req.body.target_url, status_code, is_active: is_active ? 1 : 0, notes },
+        error: validationErr,
+      });
+    }
+
+    await redirectRepo.updateRedirect(id, { source_path, target_url, status_code, is_active, notes });
+    return res.redirect('/admin/seo/redirects?msg=Redirect+berhasil+diperbarui');
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      const redirectCount = await redirectRepo.countRedirects();
+      return res.status(400).render('admin/seo-redirect-form', {
+        title: 'Edit Redirect URL',
+        activeMenu: 'seo',
+        seoTab: 'redirects',
+        redirectCount,
+        mode: 'edit',
+        item: { ...req.body, id },
+        error: 'Path sumber tersebut sudah digunakan oleh aturan redirect lain.',
+      });
+    }
+    return next(err);
+  }
+});
+
+router.post('/seo/redirects/:id/delete', verifyCsrfToken, async (req, res, next) => {
+  try {
+    const id = Number.parseInt(req.params.id, 10);
+    await redirectRepo.deleteRedirect(id);
+    return res.redirect('/admin/seo/redirects?msg=Redirect+berhasil+dihapus');
   } catch (err) {
     return next(err);
   }

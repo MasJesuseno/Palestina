@@ -67,8 +67,12 @@ function buildMeta({
       : 'Salurkan donasi kemanusiaan Program Palestina Dompet Dhuafa untuk bantuan pangan, medis darurat, air bersih, dan shelter bagi warga Gaza dan Palestina.');
 
   const canonical = toAbsoluteUrl(canonicalPath);
-  const fullTitle = title ? `${title} | ${resolvedSiteName}` : resolvedSiteName;
+  const sep = (settings && settings.seo_title_separator) || '|';
+  const fullTitle = title ? `${title} ${sep} ${resolvedSiteName}` : resolvedSiteName;
   const cleanDescription = String(description || defaultDesc).slice(0, 320);
+
+  const indexingBlocked = settings && settings.seo_allow_indexing === '0';
+  const finalRobots = indexingBlocked ? 'noindex, nofollow' : robots;
 
   const hreflangs = alternates
     ? [
@@ -84,7 +88,9 @@ function buildMeta({
     description: cleanDescription,
     canonical,
     hreflangs,
-    robots,
+    robots: finalRobots,
+    googleVerification: (settings && settings.seo_google_verification) || '',
+    bingVerification: (settings && settings.seo_bing_verification) || '',
     og: {
       title: fullTitle,
       description: cleanDescription,
@@ -99,6 +105,7 @@ function buildMeta({
     },
     twitter: {
       card: 'summary_large_image',
+      site: (settings && settings.seo_twitter_handle) || '',
       title: fullTitle,
       description: cleanDescription,
       image: toAbsoluteUrl(resolvedOgImage),
@@ -115,7 +122,23 @@ function buildOrganizationJsonLd(settings = null) {
     : env.siteName;
   const logoPath = (settings && settings.logo_url) || '/images/logo-dd-palestina.svg';
 
-  return {
+  const sameAsSet = new Set([
+    'https://digital.dompetdhuafa.org',
+    'https://www.dompetdhuafa.org',
+  ]);
+  if (settings) {
+    [
+      settings.seo_social_instagram,
+      settings.seo_social_youtube,
+      settings.seo_social_facebook,
+      settings.seo_social_twitter,
+      settings.seo_social_tiktok,
+    ].forEach((url) => {
+      if (url && /^https:\/\//i.test(url)) sameAsSet.add(url);
+    });
+  }
+
+  const org = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': `${env.siteUrl}/#organization`,
@@ -126,11 +149,22 @@ function buildOrganizationJsonLd(settings = null) {
       '@type': 'ImageObject',
       url: toAbsoluteUrl(logoPath),
     },
-    sameAs: [
-      'https://digital.dompetdhuafa.org',
-      'https://www.dompetdhuafa.org',
-    ],
+    sameAs: Array.from(sameAsSet),
   };
+
+  if (settings && (settings.seo_org_phone || settings.seo_org_email)) {
+    org.contactPoint = [
+      {
+        '@type': 'ContactPoint',
+        contactType: 'customer support',
+        ...(settings.seo_org_phone ? { telephone: settings.seo_org_phone } : {}),
+        ...(settings.seo_org_email ? { email: settings.seo_org_email } : {}),
+        availableLanguage: ['Indonesian', 'English'],
+      },
+    ];
+  }
+
+  return org;
 }
 
 function buildWebsiteJsonLd(settings = null, lang = 'id') {

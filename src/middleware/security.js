@@ -6,16 +6,22 @@ const env = require('../config/env');
 function createSecurityMiddleware() {
   const directives = {
     defaultSrc: ["'self'"],
-    scriptSrc: ["'self'"],
+    scriptSrc: ["'self'", 'https://www.googletagmanager.com'],
     styleSrc: ["'self'"],
     imgSrc: ["'self'", 'data:', 'https:'],
     fontSrc: ["'self'"],
-    connectSrc: ["'self'"],
+    connectSrc: [
+      "'self'",
+      'https://www.google-analytics.com',
+      'https://region1.google-analytics.com',
+      'https://www.googletagmanager.com',
+    ],
     frameSrc: [
       "'self'",
       'https://www.youtube-nocookie.com',
       'https://www.youtube.com',
       'https://player.vimeo.com',
+      'https://www.googletagmanager.com',
     ],
     objectSrc: ["'none'"],
     baseUri: ["'self'"],

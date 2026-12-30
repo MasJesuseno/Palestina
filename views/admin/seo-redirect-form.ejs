@@ -1,0 +1,64 @@
+<%- include('layout-start') %>
+
+<div class="page-head">
+  <div>
+    <h1><%= mode === 'edit' ? 'Edit Redirect URL' : 'Tambah Redirect URL' %></h1>
+    <p>Gunakan <code>301 Permanen</code> untuk URL lama yang pindah (mempertahankan SEO), atau <code>302 Sementara</code> untuk shortlink kampanye.</p>
+  </div>
+  <a href="/admin/seo/redirects" class="btn-admin btn-admin-outline">&larr; Kembali</a>
+</div>
+
+<div class="admin-tabs" role="navigation" aria-label="Menu Pengaturan SEO">
+  <a href="/admin/seo" class="admin-tab <%= seoTab === 'global' ? 'is-active' : '' %>">Pengaturan SEO Global</a>
+  <a href="/admin/seo/redirects" class="admin-tab <%= seoTab === 'redirects' ? 'is-active' : '' %>">Redirect Manager 301/302 (<%= redirectCount %>)</a>
+</div>
+
+<% if (error) { %>
+<div class="alert alert-error" role="alert"><%= error %></div>
+<% } %>
+
+<div class="panel">
+  <form method="POST" action="<%= mode === 'edit' ? '/admin/seo/redirects/' + item.id : '/admin/seo/redirects' %>" class="admin-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="source_path">Path Sumber *</label>
+        <input type="text" id="source_path" name="source_path" value="<%= item.source_path || '' %>" required maxlength="255" placeholder="Contoh: /gaza atau /berita/slug-lama">
+        <span class="field-hint">Harus diawali <code>/</code>. Tidak boleh memakai prefix <code>/admin</code> atau <code>/api</code>.</span>
+      </div>
+      <div class="form-group">
+        <label for="status_code">Tipe HTTP Redirect *</label>
+        <select id="status_code" name="status_code">
+          <option value="301" <%= Number(item.status_code) !== 302 ? 'selected' : '' %>>301 — Permanen (SEO Link Equity)</option>
+          <option value="302" <%= Number(item.status_code) === 302 ? 'selected' : '' %>>302 — Sementara (Shortlink / Kampanye)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="target_url">URL Tujuan *</label>
+      <input type="text" id="target_url" name="target_url" value="<%= item.target_url || '' %>" required maxlength="500" placeholder="Contoh: /berita/slug-baru atau https://digital.dompetdhuafa.org/donasi/palestina">
+      <span class="field-hint">Bisa path internal (<code>/berita/...</code>) atau URL eksternal <code>https://...</code>.</span>
+    </div>
+
+    <div class="form-group">
+      <label for="notes">Catatan Internal (Opsional)</label>
+      <input type="text" id="notes" name="notes" value="<%= item.notes || '' %>" maxlength="255" placeholder="Contoh: Shortlink poster Ramadhan Palestina">
+    </div>
+
+    <div class="form-group form-check">
+      <label>
+        <input type="checkbox" name="is_active" value="1" <%= item.is_active ? 'checked' : '' %>>
+        Aktifkan aturan redirect ini
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-admin btn-admin-primary">Simpan Redirect</button>
+      <a href="/admin/seo/redirects" class="btn-admin btn-admin-outline">Batal</a>
+    </div>
+  </form>
+</div>
+
+<%- include('layout-end') %>

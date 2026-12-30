@@ -7,6 +7,7 @@ const cookieParser = require('cookie-parser');
 
 const env = require('./config/env');
 const { createSecurityMiddleware } = require('./middleware/security');
+const redirectHandler = require('./middleware/redirectHandler');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const { safeJsonLd } = require('./utils/seo');
 const {
@@ -109,6 +110,11 @@ function createApp() {
         campaign: 'program-palestina',
         content: 'header_cta',
       });
+
+      // Header X-Robots-Tag otomatis jika indexing dimatikan (contoh: server staging)
+      if (rawSettings.seo_allow_indexing === '0' && !req.path.startsWith('/admin')) {
+        res.set('X-Robots-Tag', 'noindex, nofollow');
+      }
       next();
     } catch (err) {
       next(err);
@@ -129,6 +135,9 @@ function createApp() {
       `:root{--dd-green:${primary};--dd-green-dark:${primaryDark};--dd-accent:${accent};--dd-accent-hover:${accentHover};}\n`
     );
   });
+
+  // Redirect Manager (301/302) sebelum route publik
+  app.use(redirectHandler);
 
   // Routes
   app.use('/', seoRoutes);
