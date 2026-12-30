@@ -292,12 +292,14 @@
 
       <div class="form-row">
         <div class="form-group">
-          <label for="footer_copyright">Teks Hak Cipta Footer (ID)</label>
+          <label for="footer_copyright">Teks Hak Cipta / Copyright Footer (ID)</label>
           <input type="text" id="footer_copyright" name="footer_copyright" value="<%= formSettings.footer_copyright %>" maxlength="220">
+          <span class="field-hint">Tampil di bawah footer sebagai <code>&copy; <%= currentYear %> &lt;teks ini&gt;</code> (mendukung emoji seperti ❤️).</span>
         </div>
         <div class="form-group">
           <label for="footer_copyright_en">Footer Copyright Text (EN)</label>
           <input type="text" id="footer_copyright_en" name="footer_copyright_en" value="<%= formSettings.footer_copyright_en %>" maxlength="220">
+          <span class="field-hint">Displayed as <code>&copy; <%= currentYear %> &lt;this text&gt;</code> (supports emojis like ❤️).</span>
         </div>
       </div>
 

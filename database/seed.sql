@@ -451,8 +451,8 @@ VALUES
   ('donation_default_path', '/donasi/palestina'),
   ('footer_description', 'Portal informasi dan dokumentasi kampanye kemanusiaan Program Palestina Dompet Dhuafa. Seluruh transaksi donasi diproses secara aman melalui portal resmi Dompet Dhuafa.'),
   ('footer_description_en', 'Official humanitarian campaign information and field documentation portal for Dompet Dhuafa''s Palestine Relief Program. All donations are processed securely via Dompet Dhuafa''s official portal.'),
-  ('footer_copyright', 'Dompet Dhuafa — Program Kemanusiaan Palestina. Seluruh hak cipta dilindungi.'),
-  ('footer_copyright_en', 'Dompet Dhuafa — Palestine Humanitarian Program. All rights reserved.'),
+  ('footer_copyright', 'Dompet Dhuafa - Presented with ❤️ by the Digital Development Division'),
+  ('footer_copyright_en', 'Dompet Dhuafa - Presented with ❤️ by the Digital Development Division'),
   ('footer_tagline', 'Transparan • Amanah • Berkelanjutan'),
   ('footer_tagline_en', 'Transparent • Accountable • Sustainable')
 ON DUPLICATE KEY UPDATE
