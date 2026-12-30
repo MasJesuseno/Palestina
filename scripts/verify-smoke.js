@@ -22,6 +22,7 @@ const {
   buildVideoObjectJsonLd,
 } = require('../src/utils/seo');
 const { sanitizeArticleHtml, normalizeVideoEmbedUrl } = require('../src/utils/sanitize');
+const { sanitizeSettingsInput } = require('../src/repositories/settingsRepo');
 const { generateCsrfToken, isValidSignedToken } = require('../src/middleware/csrf');
 const { signAdminToken, verifyAdminToken } = require('../src/middleware/auth');
 
@@ -95,6 +96,20 @@ function runUnitChecks() {
     'https://www.youtube-nocookie.com/embed/ScMzIvxBSi4'
   );
   assert.strictEqual(normalizeVideoEmbedUrl('http://insecure.example.com/v'), '');
+
+  const safeSettings = sanitizeSettingsInput({
+    site_name: 'Portal Palestina',
+    logo_url: 'javascript:alert(1)',
+    favicon_url: 'javascript:evil()',
+    primary_color: 'red;background:url(x)',
+    accent_color: '#1234ab',
+    show_solidarity_bar: '1',
+  });
+  assert.strictEqual(safeSettings.logo_url, '/images/logo-dd-palestina.svg');
+  assert.strictEqual(safeSettings.favicon_url, '/favicon.svg');
+  assert.strictEqual(safeSettings.primary_color, '#006B3F');
+  assert.strictEqual(safeSettings.accent_color, '#1234AB');
+  assert.strictEqual(safeSettings.show_solidarity_bar, '1');
 
   console.log('4) Memverifikasi Aset WebP/PNG & Ukuran Bundle JS (< 30KB gzip)...');
   const imagesDir = path.join(__dirname, '..', 'public', 'images');
@@ -223,6 +238,16 @@ async function runHttpSmokeTests() {
     const newsRepo = require('../src/repositories/newsRepo');
     const photoRepo = require('../src/repositories/photoRepo');
     const videoRepo = require('../src/repositories/videoRepo');
+    const faqRepo = require('../src/repositories/faqRepo');
+    const sampleFaqs = [
+      {
+        id: 1,
+        question: 'Bagaimana alur donasi Program Palestina?',
+        answer: 'Klik tombol donasi untuk menuju portal resmi digital.dompetdhuafa.org.',
+        sort_order: 1,
+        is_active: 1,
+      },
+    ];
 
     programRepo.getAllPrograms = async () => samplePrograms;
     programRepo.countPrograms = async () => samplePrograms.length;
@@ -259,6 +284,9 @@ async function runHttpSmokeTests() {
       pageSize: 6,
       totalPages: 1,
     });
+    faqRepo.getActiveFaqs = async () => sampleFaqs;
+    faqRepo.getAllFaqsForAdmin = async () => sampleFaqs;
+    faqRepo.countFaqs = async () => sampleFaqs.length;
   }
 
   const createApp = require('../src/app');
@@ -269,9 +297,11 @@ async function runHttpSmokeTests() {
   const port = server.address().port;
 
   try {
-    // Home page
+    // Home page (ID)
     const home = await httpRequest(port, '/');
     assert.strictEqual(home.status, 200);
+    assert.ok(home.body.includes('<html lang="id">'), 'Beranda ID harus memakai lang="id"');
+    assert.ok(home.body.includes('hreflang="id"') && home.body.includes('hreflang="en"') && home.body.includes('hreflang="x-default"'));
     assert.strictEqual(countOccurrences(home.body, /<h1[\s>]/gi), 1, 'Beranda harus memiliki tepat 1 <h1>');
     assert.ok(home.body.includes('<picture>'), 'Beranda harus menggunakan <picture>');
     assert.ok(home.body.includes('type="image/webp"'), 'Beranda harus menyajikan source WebP');
@@ -284,12 +314,27 @@ async function runHttpSmokeTests() {
     assert.ok(home.body.includes('"@type":"VideoObject"'));
     assert.ok(home.headers['content-security-policy'], 'Helmet CSP header harus aktif');
 
-    // News archive
+    // Home page (EN)
+    const homeEn = await httpRequest(port, '/en');
+    assert.strictEqual(homeEn.status, 200);
+    assert.ok(homeEn.body.includes('<html lang="en">'), 'Beranda EN harus memakai lang="en"');
+    assert.ok(homeEn.body.includes('property="og:locale" content="en_US"'));
+    assert.ok(homeEn.body.includes('"inLanguage":"en-US"'));
+    assert.ok(homeEn.body.includes('hreflang="id"') && homeEn.body.includes('hreflang="en"'));
+    assert.strictEqual(countOccurrences(homeEn.body, /<h1[\s>]/gi), 1, '/en harus memiliki tepat 1 <h1>');
+    assert.ok(homeEn.body.includes('utm_source=microsite_palestina&amp;utm_medium=photo&amp;utm_campaign=dapur-umum-pangan-gaza&amp;utm_content=1'));
+
+    // News archive (ID & EN)
     const newsList = await httpRequest(port, '/berita');
     assert.strictEqual(newsList.status, 200);
     assert.strictEqual(countOccurrences(newsList.body, /<h1[\s>]/gi), 1, '/berita harus memiliki tepat 1 <h1>');
 
-    // News detail
+    const newsListEn = await httpRequest(port, '/en/news');
+    assert.strictEqual(newsListEn.status, 200);
+    assert.ok(newsListEn.body.includes('<html lang="en">'));
+    assert.strictEqual(countOccurrences(newsListEn.body, /<h1[\s>]/gi), 1, '/en/news harus memiliki tepat 1 <h1>');
+
+    // News detail (ID & EN)
     const detail = await httpRequest(
       port,
       '/berita/dompet-dhuafa-salurkan-15000-porsi-makanan-hangat-gaza-tengah'
@@ -300,7 +345,16 @@ async function runHttpSmokeTests() {
     assert.ok(detail.body.includes('"@type":"BreadcrumbList"'));
     assert.ok(detail.body.includes('<link rel="canonical"'));
 
-    // Gallery (foto & video)
+    const detailEn = await httpRequest(
+      port,
+      '/en/news/dompet-dhuafa-salurkan-15000-porsi-makanan-hangat-gaza-tengah'
+    );
+    assert.strictEqual(detailEn.status, 200);
+    assert.ok(detailEn.body.includes('<html lang="en">'));
+    assert.ok(detailEn.body.includes('"@type":"NewsArticle"'));
+    assert.ok(detailEn.body.includes('"inLanguage":"en-US"'));
+
+    // Gallery (ID & EN)
     const galFoto = await httpRequest(port, '/galeri?tab=foto');
     assert.strictEqual(galFoto.status, 200);
     assert.strictEqual(countOccurrences(galFoto.body, /<h1[\s>]/gi), 1);
@@ -309,7 +363,14 @@ async function runHttpSmokeTests() {
     assert.ok(galVideo.body.includes('"@type":"VideoObject"'));
     assert.ok(!galVideo.body.includes('<iframe'));
 
-    // SEO endpoints
+    const galEn = await httpRequest(port, '/en/gallery?tab=photo');
+    assert.strictEqual(galEn.status, 200);
+    assert.ok(galEn.body.includes('<html lang="en">'));
+    const galVideoEn = await httpRequest(port, '/en/gallery?tab=video');
+    assert.strictEqual(galVideoEn.status, 200);
+    assert.ok(galVideoEn.body.includes('"@type":"VideoObject"'));
+
+    // SEO endpoints (Bilingual hreflang Sitemap)
     const robots = await httpRequest(port, '/robots.txt');
     assert.strictEqual(robots.status, 200);
     assert.ok(robots.body.includes('Disallow: /admin'));
@@ -318,9 +379,10 @@ async function runHttpSmokeTests() {
     const sitemap = await httpRequest(port, '/sitemap.xml');
     assert.strictEqual(sitemap.status, 200);
     assert.ok(sitemap.headers['content-type'].includes('application/xml'));
-    assert.ok(sitemap.body.includes('<urlset'));
+    assert.ok(sitemap.body.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'));
+    assert.ok(sitemap.body.includes('hreflang="en"'));
+    assert.ok(sitemap.body.includes('/en/news/dompet-dhuafa-salurkan-15000-porsi-makanan-hangat-gaza-tengah'));
     assert.ok(sitemap.body.includes('dapur-umum-pangan-gaza'));
-    assert.ok(sitemap.body.includes('dompet-dhuafa-salurkan-15000-porsi-makanan-hangat-gaza-tengah'));
 
     // Admin security checks
     const adminUnauth = await httpRequest(port, '/admin');
@@ -351,6 +413,9 @@ async function runHttpSmokeTests() {
       '/admin/photos/new',
       '/admin/videos',
       '/admin/videos/new',
+      '/admin/faqs',
+      '/admin/faqs/new',
+      '/admin/settings',
     ];
     for (const r of adminRoutes) {
       const resp = await httpRequest(port, r, { headers: adminHeaders });
@@ -358,6 +423,22 @@ async function runHttpSmokeTests() {
       assert.ok(resp.body.includes('name="_csrf"'), `Route admin ${r} wajib menyertakan CSRF token`);
       assert.ok(resp.headers['cache-control'].includes('no-store'), `Route admin ${r} wajib no-store`);
     }
+
+    // Dynamic Theme CSS & Public Settings API check
+    const themeCss = await httpRequest(port, '/theme.css');
+    assert.strictEqual(themeCss.status, 200);
+    assert.ok(themeCss.headers['content-type'].includes('text/css'));
+    assert.ok(themeCss.body.includes('--dd-green:'));
+
+    const settingsApi = await httpRequest(port, '/api/settings');
+    assert.strictEqual(settingsApi.status, 200);
+    const settingsJson = JSON.parse(settingsApi.body);
+    assert.ok(settingsJson.data && settingsJson.data.site_name && settingsJson.data.favicon_url);
+
+    const faqsApi = await httpRequest(port, '/api/faqs');
+    assert.strictEqual(faqsApi.status, 200);
+    const faqsJson = JSON.parse(faqsApi.body);
+    assert.ok(Array.isArray(faqsJson.data) && faqsJson.data.length >= 1);
 
     // Static Cache-Control check
     const staticAsset = await httpRequest(port, '/js/app.js');

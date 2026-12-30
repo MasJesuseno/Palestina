@@ -6,6 +6,42 @@ const mysql = require('mysql2/promise');
 const env = require('../src/config/env');
 const { hashPassword } = require('../src/utils/password');
 
+const BILINGUAL_COLUMNS = [
+  ['programs', 'title_en', 'VARCHAR(180) DEFAULT NULL AFTER title'],
+  ['programs', 'summary_en', 'TEXT DEFAULT NULL AFTER summary'],
+  ['programs', 'category_en', 'VARCHAR(80) DEFAULT NULL AFTER category'],
+  ['news', 'title_en', 'VARCHAR(220) DEFAULT NULL AFTER title'],
+  ['news', 'excerpt_en', 'VARCHAR(420) DEFAULT NULL AFTER excerpt'],
+  ['news', 'content_en', 'MEDIUMTEXT DEFAULT NULL AFTER content'],
+  ['news', 'seo_title_en', 'VARCHAR(160) DEFAULT NULL AFTER seo_title'],
+  ['news', 'seo_description_en', 'VARCHAR(320) DEFAULT NULL AFTER seo_description'],
+  ['media_photos', 'title_en', 'VARCHAR(200) DEFAULT NULL AFTER title'],
+  ['media_photos', 'alt_text_en', 'VARCHAR(255) DEFAULT NULL AFTER alt_text'],
+  ['media_photos', 'caption_en', 'VARCHAR(500) DEFAULT NULL AFTER caption'],
+  ['media_videos', 'title_en', 'VARCHAR(200) DEFAULT NULL AFTER title'],
+  ['faqs', 'question_en', 'VARCHAR(255) DEFAULT NULL AFTER question'],
+  ['faqs', 'answer_en', 'TEXT DEFAULT NULL AFTER answer'],
+];
+
+async function ensureBilingualColumns(conn, dbName) {
+  let added = 0;
+  for (const [table, column, definition] of BILINGUAL_COLUMNS) {
+    const [rows] = await conn.execute(
+      `SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+       WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ?
+       LIMIT 1`,
+      [dbName, table, column]
+    );
+    if (!rows.length) {
+      await conn.query(`ALTER TABLE \`${table}\` ADD COLUMN \`${column}\` ${definition}`);
+      added++;
+    }
+  }
+  if (added > 0) {
+    console.log(`[DB Init] Menambahkan ${added} kolom bilingual (_en) pada database existing.`);
+  }
+}
+
 async function run() {
   const withSeed = process.argv.includes('--seed');
   const schemaPath = path.join(__dirname, '..', 'database', 'schema.sql');
@@ -24,7 +60,10 @@ async function run() {
     console.log('[DB Init] Menjalankan database/schema.sql...');
     const schemaSql = fs.readFileSync(schemaPath, 'utf8');
     await conn.query(schemaSql);
-    console.log('[DB Init] Skema database berhasil diterapkan.');
+
+    await conn.changeUser({ database: env.db.database });
+    await ensureBilingualColumns(conn, env.db.database);
+    console.log('[DB Init] Skema database (ID & EN) berhasil diterapkan.');
 
     if (withSeed) {
       console.log('[DB Init] Menjalankan database/seed.sql...');
@@ -42,7 +81,7 @@ async function run() {
       );
 
       console.log(
-        `[DB Init] Seed data berhasil dimuat. Login admin: ${env.adminUsername} / (sesuai ADMIN_PASSWORD)`
+        `[DB Init] Seed data bilingual (ID & EN) berhasil dimuat. Login admin: ${env.adminUsername}`
       );
     }
   } finally {

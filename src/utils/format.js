@@ -15,10 +15,35 @@ const MONTHS_ID = [
   'Desember',
 ];
 
+const MONTHS_EN = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
 function formatDateId(dateInput) {
   if (!dateInput) return '';
   const d = new Date(dateInput);
   if (Number.isNaN(d.getTime())) return '';
+  return `${d.getDate()} ${MONTHS_ID[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function formatDateLocalized(dateInput, lang = 'id') {
+  if (!dateInput) return '';
+  const d = new Date(dateInput);
+  if (Number.isNaN(d.getTime())) return '';
+  if (lang === 'en') {
+    return `${MONTHS_EN[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  }
   return `${d.getDate()} ${MONTHS_ID[d.getMonth()]} ${d.getFullYear()}`;
 }
 
@@ -86,6 +111,7 @@ function resolveImageVariants(imageUrl) {
 
 module.exports = {
   formatDateId,
+  formatDateLocalized,
   formatDateTimeInput,
   formatMysqlDatetime,
   formatDuration,

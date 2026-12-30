@@ -3,7 +3,7 @@
 <div class="page-head">
   <div>
     <h1><%= mode === 'edit' ? 'Edit Program' : 'Tambah Program Baru' %></h1>
-    <p>Pastikan URL donasi mengarah ke <code>https://digital.dompetdhuafa.org</code>.</p>
+    <p>Isi konten Bahasa Indonesia (wajib) dan terjemahan Bahasa Inggris (opsional, fallback otomatis ke ID).</p>
   </div>
   <a href="/admin/programs" class="btn-admin btn-admin-outline">&larr; Kembali</a>
 </div>
@@ -18,19 +18,30 @@
 
     <div class="form-row">
       <div class="form-group">
-        <label for="title">Judul Program *</label>
+        <label for="title">Judul Program (ID) *</label>
         <input type="text" id="title" name="title" value="<%= program.title || '' %>" required maxlength="180">
       </div>
       <div class="form-group">
-        <label for="slug">Slug URL (otomatis jika dikosongkan)</label>
-        <input type="text" id="slug" name="slug" value="<%= program.slug || '' %>" maxlength="160" placeholder="contoh: dapur-umum-pangan-gaza">
+        <label for="title_en">Program Title (EN)</label>
+        <input type="text" id="title_en" name="title_en" value="<%= program.title_en || '' %>" maxlength="180" placeholder="English program title">
       </div>
     </div>
 
     <div class="form-row">
       <div class="form-group">
-        <label for="category">Kategori *</label>
+        <label for="category">Kategori (ID) *</label>
         <input type="text" id="category" name="category" value="<%= program.category || '' %>" required maxlength="80">
+      </div>
+      <div class="form-group">
+        <label for="category_en">Category (EN)</label>
+        <input type="text" id="category_en" name="category_en" value="<%= program.category_en || '' %>" maxlength="80" placeholder="e.g. Food & Nutrition">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="slug">Slug URL (otomatis jika dikosongkan)</label>
+        <input type="text" id="slug" name="slug" value="<%= program.slug || '' %>" maxlength="160" placeholder="contoh: dapur-umum-pangan-gaza">
       </div>
       <div class="form-group">
         <label for="donate_url">URL Donasi Resmi (digital.dompetdhuafa.org) *</label>
@@ -38,9 +49,15 @@
       </div>
     </div>
 
-    <div class="form-group">
-      <label for="summary">Ringkasan Program *</label>
-      <textarea id="summary" name="summary" rows="4" required><%= program.summary || '' %></textarea>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="summary">Ringkasan Program (ID) *</label>
+        <textarea id="summary" name="summary" rows="4" required><%= program.summary || '' %></textarea>
+      </div>
+      <div class="form-group">
+        <label for="summary_en">Program Summary (EN)</label>
+        <textarea id="summary_en" name="summary_en" rows="4" placeholder="English summary..."><%= program.summary_en || '' %></textarea>
+      </div>
     </div>
 
     <div class="form-group form-check">

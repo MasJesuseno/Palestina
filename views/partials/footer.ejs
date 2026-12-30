@@ -2,15 +2,16 @@
     <div class="container footer-grid">
       <div class="footer-brand">
         <div class="brand footer-brand-head">
-          <img src="/images/logo-dd-palestina.svg" alt="Logo Dompet Dhuafa" width="38" height="38" loading="lazy">
+          <img src="<%= settings.logo_url %>" alt="Logo <%= siteName %>" width="38" height="38" loading="lazy">
           <span class="brand-text">
-            <span class="brand-title">Program Palestina</span>
-            <span class="brand-sub">Dompet Dhuafa</span>
+            <span class="brand-title"><%= settings.site_name %></span>
+            <% if (settings.site_brand_sub) { %>
+            <span class="brand-sub"><%= settings.site_brand_sub %></span>
+            <% } %>
           </span>
         </div>
         <p class="footer-desc">
-          Portal informasi dan dokumentasi kampanye kemanusiaan Program Palestina Dompet Dhuafa.
-          Seluruh transaksi donasi diproses secara aman melalui portal resmi Dompet Dhuafa.
+          <%= settings.footer_description %>
         </p>
         <a
           href="<%= footerDonateUrl %>"
@@ -18,43 +19,50 @@
           target="_blank"
           rel="noopener noreferrer"
         >
-          Salurkan Donasi via Digital Dompet Dhuafa
+          <%= t.footerDonateBtn %>
         </a>
       </div>
 
       <div>
-        <h2 class="footer-heading">Navigasi</h2>
+        <h2 class="footer-heading"><%= t.footerNavHeading %></h2>
         <ul class="footer-links">
-          <li><a href="/">Beranda Kampanye</a></li>
-          <li><a href="/#program">Ringkasan Program</a></li>
-          <li><a href="/berita">Berita &amp; Laporan Penyaluran</a></li>
-          <li><a href="/galeri?tab=foto">Galeri Foto Lapangan</a></li>
-          <li><a href="/galeri?tab=video">Galeri Video Dokumentasi</a></li>
-          <li><a href="/#faq">Pertanyaan Umum (FAQ)</a></li>
+          <li><a href="<%= routes.home %>"><%= t.footerHomeLink %></a></li>
+          <li><a href="<%= routes.programsAnchor %>"><%= t.footerProgramLink %></a></li>
+          <li><a href="<%= routes.news %>"><%= t.footerNewsLink %></a></li>
+          <li><a href="<%= routes.gallery %>?tab=<%= routes.photoTab %>"><%= t.footerPhotoLink %></a></li>
+          <li><a href="<%= routes.gallery %>?tab=video"><%= t.footerVideoLink %></a></li>
+          <li><a href="<%= routes.faqAnchor %>"><%= t.footerFaqLink %></a></li>
         </ul>
       </div>
 
       <div>
-        <h2 class="footer-heading">Kanal Resmi</h2>
+        <h2 class="footer-heading"><%= t.footerChannelsHeading %></h2>
         <ul class="footer-links">
           <li>
             <a href="<%= footerDonateUrl %>" target="_blank" rel="noopener noreferrer">
-              Portal Donasi Resmi (digital.dompetdhuafa.org)
+              <%= t.footerOfficialPortal %>
             </a>
           </li>
-          <li><a href="/sitemap.xml">Peta Situs (Sitemap XML)</a></li>
-          <li><a href="/admin/login">Panel Pengelola</a></li>
+          <li><a href="/sitemap.xml"><%= t.footerSitemap %></a></li>
+          <li><a href="/admin/login"><%= t.footerAdmin %></a></li>
+          <li>
+            <a href="<%= switchPaths.id %>" hreflang="id" lang="id">Bahasa Indonesia</a>
+            &middot;
+            <a href="<%= switchPaths.en %>" hreflang="en" lang="en">English</a>
+          </li>
         </ul>
         <p class="footer-note">
-          Lembaga Amil Zakat Nasional (LAZNAS) &amp; Lembaga Kemanusiaan terpercaya untuk saudara-saudara kita di Palestina.
+          <%= t.footerNote %>
         </p>
       </div>
     </div>
 
     <div class="footer-bottom">
       <div class="container footer-bottom-inner">
-        <p>&copy; <%= currentYear %> Dompet Dhuafa — Program Kemanusiaan Palestina. Seluruh hak cipta dilindungi.</p>
-        <p>Transparan &bull; Amanah &bull; Berkelanjutan</p>
+        <p>&copy; <%= currentYear %> <%= settings.footer_copyright %></p>
+        <% if (settings.footer_tagline) { %>
+        <p><%= settings.footer_tagline %></p>
+        <% } %>
       </div>
     </div>
   </footer>

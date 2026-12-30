@@ -5,10 +5,10 @@ const { query, queryWithLimit } = require('../config/db');
 async function getTopPhotos(limit = 6) {
   const safeLimit = Math.max(1, Math.min(24, Number.parseInt(limit, 10) || 6));
   return queryWithLimit(
-    `SELECT mp.id, mp.program_id, mp.title, mp.alt_text, mp.image_url, mp.caption,
-            mp.donate_url, mp.sort_order, mp.created_at,
-            p.title AS program_title, p.slug AS program_slug,
-            p.donate_url AS program_donate_url
+    `SELECT mp.id, mp.program_id, mp.title, mp.title_en, mp.alt_text, mp.alt_text_en,
+            mp.image_url, mp.caption, mp.caption_en, mp.donate_url, mp.sort_order, mp.created_at,
+            p.title AS program_title, p.title_en AS program_title_en,
+            p.slug AS program_slug, p.donate_url AS program_donate_url
      FROM media_photos mp
      INNER JOIN programs p ON p.id = mp.program_id
      ORDER BY mp.sort_order ASC, mp.created_at DESC, mp.id DESC
@@ -35,10 +35,10 @@ async function getPaginatedPhotos({ page = 1, pageSize = 9, programSlug = null }
   const total = Number(countRows[0]?.total || 0);
 
   const items = await queryWithLimit(
-    `SELECT mp.id, mp.program_id, mp.title, mp.alt_text, mp.image_url, mp.caption,
-            mp.donate_url, mp.sort_order, mp.created_at,
-            p.title AS program_title, p.slug AS program_slug,
-            p.donate_url AS program_donate_url
+    `SELECT mp.id, mp.program_id, mp.title, mp.title_en, mp.alt_text, mp.alt_text_en,
+            mp.image_url, mp.caption, mp.caption_en, mp.donate_url, mp.sort_order, mp.created_at,
+            p.title AS program_title, p.title_en AS program_title_en,
+            p.slug AS program_slug, p.donate_url AS program_donate_url
      FROM media_photos mp
      INNER JOIN programs p ON p.id = mp.program_id
      ${whereSql}
@@ -58,8 +58,8 @@ async function getPaginatedPhotos({ page = 1, pageSize = 9, programSlug = null }
 
 async function getAllPhotosForAdmin() {
   return query(
-    `SELECT mp.id, mp.program_id, mp.title, mp.alt_text, mp.image_url, mp.caption,
-            mp.donate_url, mp.sort_order, mp.created_at,
+    `SELECT mp.id, mp.program_id, mp.title, mp.title_en, mp.alt_text, mp.alt_text_en,
+            mp.image_url, mp.caption, mp.caption_en, mp.donate_url, mp.sort_order, mp.created_at,
             p.title AS program_title, p.slug AS program_slug
      FROM media_photos mp
      INNER JOIN programs p ON p.id = mp.program_id
@@ -69,7 +69,8 @@ async function getAllPhotosForAdmin() {
 
 async function getPhotoById(id) {
   const rows = await query(
-    `SELECT id, program_id, title, alt_text, image_url, caption, donate_url, sort_order, created_at
+    `SELECT id, program_id, title, title_en, alt_text, alt_text_en, image_url,
+            caption, caption_en, donate_url, sort_order, created_at
      FROM media_photos
      WHERE id = ?
      LIMIT 1`,
@@ -78,21 +79,73 @@ async function getPhotoById(id) {
   return rows[0] || null;
 }
 
-async function createPhoto({ program_id, title, alt_text, image_url, caption, donate_url, sort_order }) {
+async function createPhoto({
+  program_id,
+  title,
+  title_en,
+  alt_text,
+  alt_text_en,
+  image_url,
+  caption,
+  caption_en,
+  donate_url,
+  sort_order,
+}) {
   const result = await query(
-    `INSERT INTO media_photos (program_id, title, alt_text, image_url, caption, donate_url, sort_order)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [program_id, title, alt_text, image_url, caption || null, donate_url, Number(sort_order) || 0]
+    `INSERT INTO media_photos (
+       program_id, title, title_en, alt_text, alt_text_en, image_url,
+       caption, caption_en, donate_url, sort_order
+     )
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      program_id,
+      title,
+      title_en || null,
+      alt_text,
+      alt_text_en || null,
+      image_url,
+      caption || null,
+      caption_en || null,
+      donate_url,
+      Number(sort_order) || 0,
+    ]
   );
   return result.insertId;
 }
 
-async function updatePhoto(id, { program_id, title, alt_text, image_url, caption, donate_url, sort_order }) {
+async function updatePhoto(
+  id,
+  {
+    program_id,
+    title,
+    title_en,
+    alt_text,
+    alt_text_en,
+    image_url,
+    caption,
+    caption_en,
+    donate_url,
+    sort_order,
+  }
+) {
   await query(
     `UPDATE media_photos
-     SET program_id = ?, title = ?, alt_text = ?, image_url = ?, caption = ?, donate_url = ?, sort_order = ?
+     SET program_id = ?, title = ?, title_en = ?, alt_text = ?, alt_text_en = ?,
+         image_url = ?, caption = ?, caption_en = ?, donate_url = ?, sort_order = ?
      WHERE id = ?`,
-    [program_id, title, alt_text, image_url, caption || null, donate_url, Number(sort_order) || 0, id]
+    [
+      program_id,
+      title,
+      title_en || null,
+      alt_text,
+      alt_text_en || null,
+      image_url,
+      caption || null,
+      caption_en || null,
+      donate_url,
+      Number(sort_order) || 0,
+      id,
+    ]
   );
 }
 

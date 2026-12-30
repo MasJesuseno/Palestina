@@ -4,7 +4,7 @@
     class="media-thumb-link"
     target="_blank"
     rel="noopener noreferrer"
-    aria-label="Donasi untuk <%= photo.title %> melalui Dompet Dhuafa"
+    aria-label="<%= t.photoDonateAriaPrefix %> <%= photo.title %> — <%= settings.site_brand_sub || 'Dompet Dhuafa' %>"
   >
     <%- include('picture', {
       src: photo.image_url,
@@ -28,7 +28,7 @@
         target="_blank"
         rel="noopener noreferrer"
       >
-        Donasi untuk Program Ini &rarr;
+        <%= t.photoDonateBtn %> &rarr;
       </a>
     </div>
   </figcaption>

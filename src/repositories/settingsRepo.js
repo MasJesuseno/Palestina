@@ -1,0 +1,226 @@
+'use strict';
+
+const { pool, query } = require('../config/db');
+const { sanitizeImageUrl } = require('../utils/sanitize');
+
+const DEFAULT_SETTINGS = Object.freeze({
+  site_name: 'Program Palestina',
+  site_name_en: 'Palestine Relief Program',
+  site_brand_sub: 'Dompet Dhuafa',
+  site_brand_sub_en: 'Dompet Dhuafa',
+  site_tagline: 'Bersama Indonesia, Kuatkan Harapan untuk Palestina',
+  site_tagline_en: 'Together for Humanity, Strengthening Hope for Palestine',
+  meta_description:
+    'Salurkan donasi resmi Program Palestina Dompet Dhuafa untuk dapur umum Gaza, layanan medis & ambulans darurat, air bersih, dan selimut musim dingin. Cepat, transparan, amanah.',
+  meta_description_en:
+    "Support Dompet Dhuafa's official Palestine Humanitarian Relief Program for Gaza public kitchens, emergency medical care, clean water, and winter shelter. Fast, transparent, and accountable.",
+  logo_url: '/images/logo-dd-palestina.svg',
+  favicon_url: '/favicon.svg',
+  hero_image_url: '/images/hero-palestina.webp',
+  og_image_url: '/images/og-default.png',
+  primary_color: '#006B3F',
+  primary_dark_color: '#004E2D',
+  accent_color: '#C2410C',
+  show_solidarity_bar: '1',
+  hero_kicker: 'Aksi Kemanusiaan Dompet Dhuafa',
+  hero_kicker_en: 'Dompet Dhuafa Humanitarian Response',
+  hero_lead:
+    'Setiap hari, ribuan keluarga di Gaza dan Palestina bertahan di tengah keterbatasan pangan, air bersih, obat-obatan, dan tempat bernaung. Salurkan kepedulian Anda secara aman dan transparan melalui kanal donasi resmi Dompet Dhuafa.',
+  hero_lead_en:
+    "Every day, thousands of families in Gaza and Palestine endure severe shortages of food, clean water, medicine, and shelter. Channel your compassion safely and transparently through Dompet Dhuafa's official donation portal.",
+  hero_cta_text: 'Donasi Palestina Sekarang',
+  hero_cta_text_en: 'Donate for Palestine Now',
+  nav_cta_text: 'Donasi Sekarang',
+  nav_cta_text_en: 'Donate Now',
+  donation_default_path: '/donasi/palestina',
+  footer_description:
+    'Portal informasi dan dokumentasi kampanye kemanusiaan Program Palestina Dompet Dhuafa. Seluruh transaksi donasi diproses secara aman melalui portal resmi Dompet Dhuafa.',
+  footer_description_en:
+    "Official humanitarian campaign information and field documentation portal for Dompet Dhuafa's Palestine Relief Program. All donations are processed securely via Dompet Dhuafa's official portal.",
+  footer_copyright:
+    'Dompet Dhuafa — Program Kemanusiaan Palestina. Seluruh hak cipta dilindungi.',
+  footer_copyright_en: 'Dompet Dhuafa — Palestine Humanitarian Program. All rights reserved.',
+  footer_tagline: 'Transparan • Amanah • Berkelanjutan',
+  footer_tagline_en: 'Transparent • Accountable • Sustainable',
+});
+
+const ALLOWED_KEYS = Object.keys(DEFAULT_SETTINGS);
+const CACHE_TTL_MS = 30 * 1000;
+
+let cachedSettings = null;
+let cacheExpiresAt = 0;
+let settingsVersion = String(Date.now());
+
+function normalizeHexColor(value, fallback) {
+  const str = String(value || '').trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(str)) {
+    return str.toUpperCase();
+  }
+  return fallback;
+}
+
+function darkenHexColor(hex, factor = 0.8) {
+  const clean = normalizeHexColor(hex, '#C2410C').slice(1);
+  const r = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(0, 2), 16) * factor)));
+  const g = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(2, 4), 16) * factor)));
+  const b = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(4, 6), 16) * factor)));
+  return (
+    '#' +
+    [r, g, b]
+      .map((n) => n.toString(16).padStart(2, '0'))
+      .join('')
+      .toUpperCase()
+  );
+}
+
+function normalizeDonationPath(value) {
+  const trimmed = String(value || '').trim();
+  if (!trimmed) return DEFAULT_SETTINGS.donation_default_path;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return trimmed.slice(0, 200);
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.hostname.toLowerCase() === 'digital.dompetdhuafa.org') {
+      return parsed.pathname || DEFAULT_SETTINGS.donation_default_path;
+    }
+  } catch {
+    // fallback below
+  }
+  return DEFAULT_SETTINGS.donation_default_path;
+}
+
+function sanitizeSettingsInput(input = {}) {
+  const strReq = (key, maxLen) => {
+    const val = String(input[key] ?? '').trim();
+    return (val || DEFAULT_SETTINGS[key]).slice(0, maxLen);
+  };
+  const strOpt = (key, maxLen) => String(input[key] ?? '').trim().slice(0, maxLen);
+
+  return {
+    site_name: strReq('site_name', 120),
+    site_name_en: strOpt('site_name_en', 120),
+    site_brand_sub: strOpt('site_brand_sub', 120),
+    site_brand_sub_en: strOpt('site_brand_sub_en', 120),
+    site_tagline: strReq('site_tagline', 220),
+    site_tagline_en: strOpt('site_tagline_en', 220),
+    meta_description: strReq('meta_description', 320),
+    meta_description_en: strOpt('meta_description_en', 320),
+    logo_url: sanitizeImageUrl(input.logo_url, DEFAULT_SETTINGS.logo_url),
+    favicon_url: sanitizeImageUrl(input.favicon_url, DEFAULT_SETTINGS.favicon_url),
+    hero_image_url: sanitizeImageUrl(input.hero_image_url, DEFAULT_SETTINGS.hero_image_url),
+    og_image_url: sanitizeImageUrl(input.og_image_url, DEFAULT_SETTINGS.og_image_url),
+    primary_color: normalizeHexColor(input.primary_color, DEFAULT_SETTINGS.primary_color),
+    primary_dark_color: normalizeHexColor(
+      input.primary_dark_color,
+      DEFAULT_SETTINGS.primary_dark_color
+    ),
+    accent_color: normalizeHexColor(input.accent_color, DEFAULT_SETTINGS.accent_color),
+    show_solidarity_bar:
+      input.show_solidarity_bar === '1' ||
+      input.show_solidarity_bar === 'on' ||
+      input.show_solidarity_bar === true
+        ? '1'
+        : '0',
+    hero_kicker: strReq('hero_kicker', 100),
+    hero_kicker_en: strOpt('hero_kicker_en', 100),
+    hero_lead: strReq('hero_lead', 500),
+    hero_lead_en: strOpt('hero_lead_en', 500),
+    hero_cta_text: strReq('hero_cta_text', 80),
+    hero_cta_text_en: strOpt('hero_cta_text_en', 80),
+    nav_cta_text: strReq('nav_cta_text', 60),
+    nav_cta_text_en: strOpt('nav_cta_text_en', 60),
+    donation_default_path: normalizeDonationPath(input.donation_default_path),
+    footer_description: strReq('footer_description', 450),
+    footer_description_en: strOpt('footer_description_en', 450),
+    footer_copyright: strReq('footer_copyright', 220),
+    footer_copyright_en: strOpt('footer_copyright_en', 220),
+    footer_tagline: strOpt('footer_tagline', 140),
+    footer_tagline_en: strOpt('footer_tagline_en', 140),
+  };
+}
+
+function getFullSiteName(settings) {
+  const s = settings || DEFAULT_SETTINGS;
+  return s.site_brand_sub ? `${s.site_name} - ${s.site_brand_sub}` : s.site_name;
+}
+
+function invalidateSettingsCache() {
+  cachedSettings = null;
+  cacheExpiresAt = 0;
+  settingsVersion = String(Date.now());
+}
+
+function getSettingsVersion() {
+  return settingsVersion;
+}
+
+async function getSettings({ forceRefresh = false } = {}) {
+  const now = Date.now();
+  if (!forceRefresh && cachedSettings && now < cacheExpiresAt) {
+    return cachedSettings;
+  }
+
+  try {
+    const rows = await query('SELECT setting_key, setting_value FROM site_settings');
+    const merged = { ...DEFAULT_SETTINGS };
+    for (const row of rows) {
+      if (Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS, row.setting_key)) {
+        merged[row.setting_key] = row.setting_value;
+      }
+    }
+    cachedSettings = merged;
+    cacheExpiresAt = now + CACHE_TTL_MS;
+    return merged;
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+async function updateSettings(rawInput) {
+  const sanitized = sanitizeSettingsInput(rawInput);
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    for (const key of ALLOWED_KEYS) {
+      await conn.execute(
+        `INSERT INTO site_settings (setting_key, setting_value)
+         VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
+        [key, sanitized[key]]
+      );
+    }
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+
+  invalidateSettingsCache();
+  cachedSettings = sanitized;
+  cacheExpiresAt = Date.now() + CACHE_TTL_MS;
+  return sanitized;
+}
+
+async function resetSettings() {
+  return updateSettings({
+    ...DEFAULT_SETTINGS,
+    show_solidarity_bar: DEFAULT_SETTINGS.show_solidarity_bar === '1',
+  });
+}
+
+module.exports = {
+  DEFAULT_SETTINGS,
+  ALLOWED_KEYS,
+  normalizeHexColor,
+  darkenHexColor,
+  sanitizeSettingsInput,
+  getFullSiteName,
+  getSettings,
+  getSettingsVersion,
+  invalidateSettingsCache,
+  updateSettings,
+  resetSettings,
+};

@@ -7,20 +7,20 @@
   >
     <%- include('picture', {
       src: video.thumbnail_url,
-      alt: 'Thumbnail video: ' + video.title,
+      alt: t.videoThumbAltPrefix + ' ' + video.title,
       width: 800,
       height: 450,
       eager: false,
       imgClass: 'video-thumb-img'
     }) %>
-    <span class="video-duration" aria-label="Durasi video <%= formatDuration(video.duration_sec) %>">
+    <span class="video-duration" aria-label="<%= t.videoDurationAriaPrefix %> <%= formatDuration(video.duration_sec) %>">
       <%= formatDuration(video.duration_sec) %>
     </span>
     <button
       type="button"
       class="video-play-btn"
       data-video-play
-      aria-label="Putar video <%= video.title %>"
+      aria-label="<%= t.videoPlayAriaPrefix %> <%= video.title %>"
     >
       <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
         <path fill="currentColor" d="M8 5.14v14l11-7-11-7z"/>
@@ -30,7 +30,7 @@
 
   <div class="card-body">
     <p class="card-eyebrow">
-      <a href="/berita?program=<%= encodeURIComponent(video.program_slug) %>"><%= video.program_title %></a>
+      <a href="<%= routes.news %>?program=<%= encodeURIComponent(video.program_slug) %>"><%= video.program_title %></a>
     </p>
     <h3 class="card-title"><%= video.title %></h3>
     <div class="card-actions">
@@ -40,7 +40,7 @@
         target="_blank"
         rel="noopener noreferrer"
       >
-        Dukung Program Ini &rarr;
+        <%= t.videoDonateBtn %> &rarr;
       </a>
     </div>
   </div>

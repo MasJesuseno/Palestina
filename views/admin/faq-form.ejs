@@ -1,0 +1,62 @@
+<%- include('layout-start') %>
+
+<div class="page-head">
+  <div>
+    <h1><%= mode === 'edit' ? 'Edit FAQ' : 'Tambah FAQ Baru' %></h1>
+    <p>Tulis pertanyaan &amp; jawaban versi Bahasa Indonesia (wajib) dan Bahasa Inggris (opsional).</p>
+  </div>
+  <a href="/admin/faqs" class="btn-admin btn-admin-outline">&larr; Kembali</a>
+</div>
+
+<% if (error) { %>
+<div class="alert alert-error" role="alert"><%= error %></div>
+<% } %>
+
+<div class="panel">
+  <form method="POST" action="<%= mode === 'edit' ? '/admin/faqs/' + faq.id : '/admin/faqs' %>" class="admin-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="question">Pertanyaan (ID) *</label>
+        <input type="text" id="question" name="question" value="<%= faq.question || '' %>" required maxlength="255">
+      </div>
+      <div class="form-group">
+        <label for="question_en">Question (EN)</label>
+        <input type="text" id="question_en" name="question_en" value="<%= faq.question_en || '' %>" maxlength="255">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="answer">Jawaban (ID) *</label>
+        <textarea id="answer" name="answer" rows="5" required><%= faq.answer || '' %></textarea>
+      </div>
+      <div class="form-group">
+        <label for="answer_en">Answer (EN)</label>
+        <textarea id="answer_en" name="answer_en" rows="5"><%= faq.answer_en || '' %></textarea>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="sort_order">Urutan Tampil</label>
+        <input type="number" id="sort_order" name="sort_order" value="<%= faq.sort_order ?? 1 %>">
+        <span class="field-hint">Angka lebih kecil tampil lebih atas.</span>
+      </div>
+      <div class="form-group form-check">
+        <label>
+          <input type="checkbox" name="is_active" value="1" <%= faq.is_active ? 'checked' : '' %>>
+          Tampilkan FAQ ini di halaman beranda (Aktif)
+        </label>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-admin btn-admin-primary">Simpan FAQ</button>
+      <a href="/admin/faqs" class="btn-admin btn-admin-outline">Batal</a>
+    </div>
+  </form>
+</div>
+
+<%- include('layout-end') %>

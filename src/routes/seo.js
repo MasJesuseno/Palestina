@@ -21,6 +21,28 @@ function toIsoDate(val) {
   return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
 }
 
+function renderBilingualUrlPair({ idPath, enPath, lastmod, changefreq, priority }) {
+  const idUrl = `${env.siteUrl}${idPath}`;
+  const enUrl = `${env.siteUrl}${enPath}`;
+  const xhtmlLinks =
+    `    <xhtml:link rel="alternate" hreflang="id" href="${xmlEscape(idUrl)}"/>\n` +
+    `    <xhtml:link rel="alternate" hreflang="en" href="${xmlEscape(enUrl)}"/>\n` +
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${xmlEscape(idUrl)}"/>`;
+
+  return [idUrl, enUrl]
+    .map(
+      (loc) =>
+        `  <url>\n` +
+        `    <loc>${xmlEscape(loc)}</loc>\n` +
+        `${xhtmlLinks}\n` +
+        `    <lastmod>${xmlEscape(lastmod)}</lastmod>\n` +
+        `    <changefreq>${changefreq}</changefreq>\n` +
+        `    <priority>${priority}</priority>\n` +
+        `  </url>`
+    )
+    .join('\n');
+}
+
 // ---------------------------------------------------------------------------
 // GET /robots.txt
 // ---------------------------------------------------------------------------
@@ -41,7 +63,7 @@ router.get('/robots.txt', (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
-// GET /sitemap.xml - Dinamis dari MySQL (Program & Berita Aktif)
+// GET /sitemap.xml - Dinamis Bilingual (ID & EN + xhtml:link hreflang)
 // ---------------------------------------------------------------------------
 router.get('/sitemap.xml', async (req, res, next) => {
   try {
@@ -51,62 +73,59 @@ router.get('/sitemap.xml', async (req, res, next) => {
     ]);
 
     const nowIso = new Date().toISOString();
-    const urls = [
+    const latestNewsDate = newsList[0]?.published_at ? toIsoDate(newsList[0].published_at) : nowIso;
+
+    const pairs = [
       {
-        loc: `${env.siteUrl}/`,
+        idPath: '/',
+        enPath: '/en',
         lastmod: nowIso,
         changefreq: 'daily',
         priority: '1.0',
       },
       {
-        loc: `${env.siteUrl}/berita`,
-        lastmod: newsList[0]?.published_at ? toIsoDate(newsList[0].published_at) : nowIso,
+        idPath: '/berita',
+        enPath: '/en/news',
+        lastmod: latestNewsDate,
         changefreq: 'daily',
         priority: '0.9',
       },
       {
-        loc: `${env.siteUrl}/galeri`,
+        idPath: '/galeri',
+        enPath: '/en/gallery',
         lastmod: nowIso,
         changefreq: 'weekly',
         priority: '0.8',
       },
     ];
 
-    // Tambahkan URL filter program aktif agar setiap slug program terindeks rapi
     for (const prog of programs) {
-      urls.push({
-        loc: `${env.siteUrl}/berita?program=${encodeURIComponent(prog.slug)}`,
+      const slug = encodeURIComponent(prog.slug);
+      pairs.push({
+        idPath: `/berita?program=${slug}`,
+        enPath: `/en/news?program=${slug}`,
         lastmod: toIsoDate(prog.updated_at),
         changefreq: 'weekly',
         priority: '0.7',
       });
     }
 
-    // Tambahkan seluruh halaman detail berita aktif
     for (const item of newsList) {
-      urls.push({
-        loc: `${env.siteUrl}/berita/${encodeURIComponent(item.slug)}`,
+      const slug = encodeURIComponent(item.slug);
+      pairs.push({
+        idPath: `/berita/${slug}`,
+        enPath: `/en/news/${slug}`,
         lastmod: toIsoDate(item.published_at),
         changefreq: 'monthly',
         priority: '0.8',
       });
     }
 
-    const xmlEntries = urls
-      .map(
-        (u) =>
-          `  <url>\n` +
-          `    <loc>${xmlEscape(u.loc)}</loc>\n` +
-          `    <lastmod>${xmlEscape(u.lastmod)}</lastmod>\n` +
-          `    <changefreq>${u.changefreq}</changefreq>\n` +
-          `    <priority>${u.priority}</priority>\n` +
-          `  </url>`
-      )
-      .join('\n');
+    const xmlEntries = pairs.map(renderBilingualUrlPair).join('\n');
 
     const xml =
       `<?xml version="1.0" encoding="UTF-8"?>\n` +
-      `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+      `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
       `${xmlEntries}\n` +
       `</urlset>\n`;
 

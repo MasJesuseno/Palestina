@@ -3,7 +3,7 @@
 <div class="page-head">
   <div>
     <h1><%= mode === 'edit' ? 'Edit Video Galeri' : 'Tambah Video Galeri' %></h1>
-    <p>Masukkan URL YouTube/Vimeo (otomatis dinormalisasi ke <code>youtube-nocookie.com/embed</code>).</p>
+    <p>Masukkan judul ID/EN dan URL YouTube/Vimeo (otomatis dinormalisasi ke <code>youtube-nocookie.com/embed</code>).</p>
   </div>
   <a href="/admin/videos" class="btn-admin btn-admin-outline">&larr; Kembali</a>
 </div>
@@ -31,9 +31,15 @@
       </div>
     </div>
 
-    <div class="form-group">
-      <label for="title">Judul Video *</label>
-      <input type="text" id="title" name="title" value="<%= video.title || '' %>" required maxlength="200">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="title">Judul Video (ID) *</label>
+        <input type="text" id="title" name="title" value="<%= video.title || '' %>" required maxlength="200">
+      </div>
+      <div class="form-group">
+        <label for="title_en">Video Title (EN)</label>
+        <input type="text" id="title_en" name="title_en" value="<%= video.title_en || '' %>" maxlength="200">
+      </div>
     </div>
 
     <div class="form-row">

@@ -1,6 +1,6 @@
 -- ============================================================================
 -- Program Palestina - Dompet Dhuafa
--- Skema Database MySQL 8+ (InnoDB, utf8mb4_unicode_ci)
+-- Skema Database MySQL 8+ (InnoDB, utf8mb4_unicode_ci) — Bilingual (ID & EN)
 -- ============================================================================
 
 CREATE DATABASE IF NOT EXISTS dd_palestina
@@ -13,14 +13,17 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- ----------------------------------------------------------------------------
--- 1. Tabel programs
+-- 1. Tabel programs (ID + EN)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS programs (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   title VARCHAR(180) NOT NULL,
+  title_en VARCHAR(180) DEFAULT NULL,
   slug VARCHAR(160) NOT NULL,
   summary TEXT NOT NULL,
+  summary_en TEXT DEFAULT NULL,
   category VARCHAR(80) NOT NULL,
+  category_en VARCHAR(80) DEFAULT NULL,
   donate_url VARCHAR(500) NOT NULL DEFAULT 'https://digital.dompetdhuafa.org/donasi/palestina',
   is_featured TINYINT(1) NOT NULL DEFAULT 0,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -31,19 +34,24 @@ CREATE TABLE IF NOT EXISTS programs (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
--- 2. Tabel news
+-- 2. Tabel news (ID + EN)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS news (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   program_id BIGINT UNSIGNED NOT NULL,
   title VARCHAR(220) NOT NULL,
+  title_en VARCHAR(220) DEFAULT NULL,
   slug VARCHAR(180) NOT NULL,
   excerpt VARCHAR(420) NOT NULL,
+  excerpt_en VARCHAR(420) DEFAULT NULL,
   content MEDIUMTEXT NOT NULL,
+  content_en MEDIUMTEXT DEFAULT NULL,
   cover_image VARCHAR(500) NOT NULL,
   published_at DATETIME NOT NULL,
   seo_title VARCHAR(160) DEFAULT NULL,
+  seo_title_en VARCHAR(160) DEFAULT NULL,
   seo_description VARCHAR(320) DEFAULT NULL,
+  seo_description_en VARCHAR(320) DEFAULT NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_news_slug (slug),
   KEY idx_news_published_at (published_at DESC),
@@ -55,15 +63,18 @@ CREATE TABLE IF NOT EXISTS news (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
--- 3. Tabel media_photos
+-- 3. Tabel media_photos (ID + EN)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS media_photos (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   program_id BIGINT UNSIGNED NOT NULL,
   title VARCHAR(200) NOT NULL,
+  title_en VARCHAR(200) DEFAULT NULL,
   alt_text VARCHAR(255) NOT NULL,
+  alt_text_en VARCHAR(255) DEFAULT NULL,
   image_url VARCHAR(500) NOT NULL,
   caption VARCHAR(500) DEFAULT NULL,
+  caption_en VARCHAR(500) DEFAULT NULL,
   donate_url VARCHAR(500) NOT NULL DEFAULT 'https://digital.dompetdhuafa.org/donasi/palestina',
   sort_order INT NOT NULL DEFAULT 0,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -77,12 +88,13 @@ CREATE TABLE IF NOT EXISTS media_photos (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
--- 4. Tabel media_videos
+-- 4. Tabel media_videos (ID + EN)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS media_videos (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   program_id BIGINT UNSIGNED NOT NULL,
   title VARCHAR(200) NOT NULL,
+  title_en VARCHAR(200) DEFAULT NULL,
   thumbnail_url VARCHAR(500) NOT NULL,
   video_embed_url VARCHAR(500) NOT NULL,
   duration_sec INT UNSIGNED NOT NULL DEFAULT 0,
@@ -111,6 +123,32 @@ CREATE TABLE IF NOT EXISTS admin_users (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_admin_users_username (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 6. Tabel site_settings (Pengaturan Umum & Tampilan Web ID + EN)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS site_settings (
+  setting_key VARCHAR(64) NOT NULL,
+  setting_value TEXT NOT NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (setting_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 7. Tabel faqs (Pertanyaan yang Sering Diajukan ID + EN)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS faqs (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  question VARCHAR(255) NOT NULL,
+  question_en VARCHAR(255) DEFAULT NULL,
+  answer TEXT NOT NULL,
+  answer_en TEXT DEFAULT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_faqs_active_sort (is_active, sort_order, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;

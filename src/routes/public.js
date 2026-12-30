@@ -6,6 +6,7 @@ const programRepo = require('../repositories/programRepo');
 const newsRepo = require('../repositories/newsRepo');
 const photoRepo = require('../repositories/photoRepo');
 const videoRepo = require('../repositories/videoRepo');
+const faqRepo = require('../repositories/faqRepo');
 const { publicPageCache } = require('../middleware/security');
 const {
   buildDonationUrl,
@@ -21,44 +22,34 @@ const {
   buildVideoObjectJsonLd,
   buildFaqJsonLd,
 } = require('../utils/seo');
+const {
+  localizeProgram,
+  localizeNews,
+  localizePhoto,
+  localizeVideo,
+  localizeFaq,
+  buildSwitchPaths,
+} = require('../utils/i18n');
 
 const router = express.Router();
 
-const HOME_FAQS = [
-  {
-    question: 'Bagaimana alur donasi Program Palestina melalui Dompet Dhuafa?',
-    answer:
-      'Klik tombol donasi pada program, foto, atau video yang ingin Anda dukung. Anda akan diarahkan secara aman ke portal donasi resmi digital.dompetdhuafa.org untuk memilih nominal serta metode pembayaran (transfer bank, QRIS, e-wallet, atau kartu).',
-  },
-  {
-    question: 'Bantuan apa saja yang disalurkan untuk warga Palestina?',
-    answer:
-      'Bantuan difokuskan pada kebutuhan paling mendesak di lapangan, meliputi dapur umum dan makanan hangat, paket sembako keluarga, layanan medis & ambulans darurat, truk air bersih & sanitasi, perlengkapan musim dingin, serta ruang ramah anak.',
-  },
-  {
-    question: 'Apakah penyaluran donasi Palestina dapat dipantau secara transparan?',
-    answer:
-      'Ya. Setiap tahap distribusi dilaporkan secara berkala melalui kanal Berita & Laporan Penyaluran di portal ini, dokumentasi foto dan video lapangan, serta laporan audit resmi Dompet Dhuafa.',
-  },
-  {
-    question: 'Apakah donasi kemanusiaan Palestina dapat disalurkan dalam bentuk zakat atau infak?',
-    answer:
-      'Di portal resmi digital.dompetdhuafa.org, Anda dapat memilih akad donasi kemanusiaan (infak/sedekah) maupun zakat sesuai ketentuan syariah yang berlaku di Dompet Dhuafa.',
-  },
-];
-
 // ---------------------------------------------------------------------------
-// GET / - Landing Page Program Palestina
+// Handler: Landing Page (/ dan /en)
 // ---------------------------------------------------------------------------
-router.get('/', publicPageCache, async (req, res, next) => {
+async function handleHome(req, res, next) {
   try {
-    const [programs, latestNews, photos, videos] = await Promise.all([
+    const lang = res.locals.lang;
+    const settings = res.locals.settings;
+
+    const [rawPrograms, rawLatestNews, rawPhotos, rawVideos, rawFaqs] = await Promise.all([
       programRepo.getAllPrograms(),
       newsRepo.getLatestNews(3),
       photoRepo.getTopPhotos(6),
       videoRepo.getTopVideos(4),
+      faqRepo.getActiveFaqs(),
     ]);
 
+    const programs = rawPrograms.map((p) => localizeProgram(p, lang));
     const featuredPrograms = programs.filter((p) => p.is_featured).slice(0, 4);
     const displayPrograms = (featuredPrograms.length ? featuredPrograms : programs.slice(0, 4)).map(
       (p) => ({
@@ -71,36 +62,54 @@ router.get('/', publicPageCache, async (req, res, next) => {
       })
     );
 
-    const enrichedPhotos = photos.map((photo) => ({
-      ...photo,
-      donateLink: buildPhotoDonateUrl(photo),
-    }));
+    const latestNews = rawLatestNews.map((item) => localizeNews(item, lang));
 
-    const enrichedVideos = videos.map((video) => ({
-      ...video,
-      donateLink: buildVideoDonateUrl(video),
-    }));
-
-    const heroDonateUrl = buildDonationUrl(`${env.donationBaseUrl}/donasi/palestina`, {
-      medium: 'hero',
-      campaign: 'program-palestina',
-      content: 'hero_primary',
+    const enrichedPhotos = rawPhotos.map((photo) => {
+      const loc = localizePhoto(photo, lang);
+      return {
+        ...loc,
+        donateLink: buildPhotoDonateUrl(photo),
+      };
     });
 
+    const enrichedVideos = rawVideos.map((video) => {
+      const loc = localizeVideo(video, lang);
+      return {
+        ...loc,
+        donateLink: buildVideoDonateUrl(video),
+      };
+    });
+
+    const faqs = rawFaqs.map((faq) => localizeFaq(faq, lang));
+
+    const heroDonateUrl = buildDonationUrl(
+      `${env.donationBaseUrl}${settings.donation_default_path || '/donasi/palestina'}`,
+      {
+        medium: 'hero',
+        campaign: 'program-palestina',
+        content: 'hero_primary',
+      }
+    );
+
+    const switchPaths = buildSwitchPaths('home');
+    res.locals.switchPaths = switchPaths;
+
     const meta = buildMeta({
-      title: 'Bantu Warga Gaza & Palestina Sekarang',
-      description:
-        'Salurkan donasi resmi Program Palestina Dompet Dhuafa untuk dapur umum Gaza, layanan medis & ambulans darurat, air bersih, dan selimut musim dingin. Cepat, transparan, amanah.',
-      canonicalPath: '/',
+      title: settings.site_tagline,
+      description: settings.meta_description,
+      canonicalPath: switchPaths[lang],
+      alternates: switchPaths,
+      lang,
       ogType: 'website',
-      ogImage: '/images/og-default.png',
+      ogImage: settings.og_image_url,
+      settings,
     });
 
     const jsonLdList = [
-      buildOrganizationJsonLd(),
-      buildWebsiteJsonLd(),
-      buildFaqJsonLd(HOME_FAQS),
-      ...enrichedVideos.map((v) => buildVideoObjectJsonLd(v)),
+      buildOrganizationJsonLd(settings),
+      buildWebsiteJsonLd(settings, lang),
+      ...(faqs.length ? [buildFaqJsonLd(faqs, lang)] : []),
+      ...enrichedVideos.map((v) => buildVideoObjectJsonLd(v, settings, lang)),
     ];
 
     res.render('public/home', {
@@ -113,22 +122,27 @@ router.get('/', publicPageCache, async (req, res, next) => {
       latestNews,
       photos: enrichedPhotos,
       videos: enrichedVideos,
-      faqs: HOME_FAQS,
+      faqs,
     });
   } catch (err) {
     next(err);
   }
-});
+}
 
 // ---------------------------------------------------------------------------
-// GET /berita - Arsip Berita & Laporan Penyaluran dengan Pagination Ringan
+// Handler: Arsip Berita (/berita dan /en/news)
 // ---------------------------------------------------------------------------
-router.get('/berita', publicPageCache, async (req, res, next) => {
+async function handleNewsList(req, res, next) {
   try {
+    const lang = res.locals.lang;
+    const t = res.locals.t;
+    const routes = res.locals.routes;
+    const settings = res.locals.settings;
+
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const programSlug = typeof req.query.program === 'string' ? req.query.program.trim() : '';
 
-    const [programs, newsPage] = await Promise.all([
+    const [rawPrograms, newsPage] = await Promise.all([
       programRepo.getAllPrograms(),
       newsRepo.getPaginatedNews({
         page,
@@ -137,51 +151,60 @@ router.get('/berita', publicPageCache, async (req, res, next) => {
       }),
     ]);
 
+    const programs = rawPrograms.map((p) => localizeProgram(p, lang));
+    const newsItems = newsPage.items.map((item) => localizeNews(item, lang));
     const activeProgram = programSlug
       ? programs.find((p) => p.slug === programSlug) || null
       : null;
 
-    const queryParts = [];
-    if (activeProgram) queryParts.push(`program=${encodeURIComponent(activeProgram.slug)}`);
-    if (newsPage.page > 1) queryParts.push(`page=${newsPage.page}`);
-    const canonicalPath = `/berita${queryParts.length ? `?${queryParts.join('&')}` : ''}`;
+    const switchPaths = buildSwitchPaths('news-list', {
+      program: activeProgram ? activeProgram.slug : '',
+      page: newsPage.page,
+    });
+    res.locals.switchPaths = switchPaths;
 
+    const pageNumSuffix = newsPage.page > 1 ? ` - ${t.pageSuffix} ${newsPage.page}` : '';
     const pageTitle = activeProgram
-      ? `Berita & Laporan: ${activeProgram.title}${newsPage.page > 1 ? ` - Halaman ${newsPage.page}` : ''}`
-      : `Berita & Laporan Penyaluran Palestina${newsPage.page > 1 ? ` - Halaman ${newsPage.page}` : ''}`;
+      ? `${t.newsArchiveTitleProgPrefix}: ${activeProgram.title}${pageNumSuffix}`
+      : `${t.newsArchiveTitle}${pageNumSuffix}`;
 
     const meta = buildMeta({
       title: pageTitle,
       description: activeProgram
-        ? `Kabar terkini dan laporan distribusi program ${activeProgram.title} oleh Dompet Dhuafa untuk masyarakat Palestina.`
-        : 'Ikuti berita terbaru dan laporan penyaluran bantuan kemanusiaan Program Palestina Dompet Dhuafa di Gaza dan sekitarnya.',
-      canonicalPath,
+        ? lang === 'en'
+          ? `Latest field reports and aid distribution updates for ${activeProgram.title} by ${settings.site_brand_sub || 'Dompet Dhuafa'}.`
+          : `Kabar terkini dan laporan distribusi program ${activeProgram.title} oleh ${settings.site_brand_sub || 'Dompet Dhuafa'} untuk masyarakat Palestina.`
+        : t.newsArchiveSub,
+      canonicalPath: switchPaths[lang],
+      alternates: switchPaths,
+      lang,
       ogType: 'website',
+      settings,
     });
 
     const breadcrumbs = [
-      { name: 'Beranda', url: '/' },
-      { name: 'Berita & Laporan', url: '/berita' },
+      { name: t.breadcrumbHome, url: routes.home },
+      { name: t.breadcrumbNews, url: routes.news },
     ];
     if (activeProgram) {
       breadcrumbs.push({
         name: activeProgram.title,
-        url: `/berita?program=${encodeURIComponent(activeProgram.slug)}`,
+        url: `${routes.news}?program=${encodeURIComponent(activeProgram.slug)}`,
       });
     }
 
     res.render('public/news-list', {
       meta,
-      jsonLdList: [buildOrganizationJsonLd(), buildBreadcrumbJsonLd(breadcrumbs)],
+      jsonLdList: [buildOrganizationJsonLd(settings), buildBreadcrumbJsonLd(breadcrumbs)],
       activeNav: 'berita',
       programs,
       activeProgram,
-      newsItems: newsPage.items,
+      newsItems,
       pagination: {
         page: newsPage.page,
         totalPages: newsPage.totalPages,
         total: newsPage.total,
-        basePath: '/berita',
+        basePath: routes.news,
         extraQuery: activeProgram ? `program=${encodeURIComponent(activeProgram.slug)}` : '',
       },
       breadcrumbs,
@@ -189,51 +212,66 @@ router.get('/berita', publicPageCache, async (req, res, next) => {
   } catch (err) {
     next(err);
   }
-});
+}
 
 // ---------------------------------------------------------------------------
-// GET /berita/:slug - Halaman Detail Berita Lengkap + NewsArticle JSON-LD
+// Handler: Detail Berita (/berita/:slug dan /en/news/:slug)
 // ---------------------------------------------------------------------------
-router.get('/berita/:slug', publicPageCache, async (req, res, next) => {
+async function handleNewsDetail(req, res, next) {
   try {
-    const slug = String(req.params.slug || '').trim();
-    const article = await newsRepo.getNewsBySlug(slug);
+    const lang = res.locals.lang;
+    const t = res.locals.t;
+    const routes = res.locals.routes;
+    const settings = res.locals.settings;
 
-    if (!article) {
+    const slug = String(req.params.slug || '').trim();
+    const rawArticle = await newsRepo.getNewsBySlug(slug);
+
+    if (!rawArticle) {
       return next();
     }
 
-    const [relatedNews, allPrograms] = await Promise.all([
-      newsRepo.getRelatedNews(article.id, article.program_id, 3),
+    const [rawRelated, rawPrograms] = await Promise.all([
+      newsRepo.getRelatedNews(rawArticle.id, rawArticle.program_id, 3),
       programRepo.getAllPrograms(),
     ]);
 
-    const programDonateUrl = buildDonationUrl(article.program_donate_url, {
+    const article = localizeNews(rawArticle, lang);
+    const relatedNews = rawRelated.map((item) => localizeNews(item, lang));
+    const allPrograms = rawPrograms.map((p) => localizeProgram(p, lang));
+
+    const programDonateUrl = buildDonationUrl(rawArticle.program_donate_url, {
       medium: 'news',
-      campaign: article.program_slug,
-      content: String(article.id),
+      campaign: rawArticle.program_slug,
+      content: String(rawArticle.id),
     });
+
+    const switchPaths = buildSwitchPaths('news-detail', { slug: article.slug });
+    res.locals.switchPaths = switchPaths;
 
     const meta = buildMeta({
       title: article.seo_title || article.title,
       description: article.seo_description || article.excerpt,
-      canonicalPath: `/berita/${article.slug}`,
+      canonicalPath: switchPaths[lang],
+      alternates: switchPaths,
+      lang,
       ogType: 'article',
       ogImage: article.cover_image,
       publishedTime: article.published_at ? new Date(article.published_at).toISOString() : null,
       modifiedTime: article.published_at ? new Date(article.published_at).toISOString() : null,
+      settings,
     });
 
     const breadcrumbs = [
-      { name: 'Beranda', url: '/' },
-      { name: 'Berita', url: '/berita' },
-      { name: article.title, url: `/berita/${article.slug}` },
+      { name: t.breadcrumbHome, url: routes.home },
+      { name: t.breadcrumbNewsShort, url: routes.news },
+      { name: article.title, url: routes.newsDetail(article.slug) },
     ];
 
     const jsonLdList = [
-      buildOrganizationJsonLd(),
+      buildOrganizationJsonLd(settings),
       buildBreadcrumbJsonLd(breadcrumbs),
-      buildNewsArticleJsonLd(article),
+      buildNewsArticleJsonLd(article, settings, lang),
     ];
 
     res.render('public/news-detail', {
@@ -249,18 +287,25 @@ router.get('/berita/:slug', publicPageCache, async (req, res, next) => {
   } catch (err) {
     next(err);
   }
-});
+}
 
 // ---------------------------------------------------------------------------
-// GET /galeri - Arsip Galeri Foto & Video dengan Pagination Ringan
+// Handler: Galeri Foto & Video (/galeri dan /en/gallery)
 // ---------------------------------------------------------------------------
-router.get('/galeri', publicPageCache, async (req, res, next) => {
+async function handleGallery(req, res, next) {
   try {
-    const tab = req.query.tab === 'video' ? 'video' : 'foto';
+    const lang = res.locals.lang;
+    const t = res.locals.t;
+    const routes = res.locals.routes;
+    const settings = res.locals.settings;
+
+    const isVideoTab = req.query.tab === 'video';
+    const tab = isVideoTab ? 'video' : 'foto';
+    const tabQueryVal = isVideoTab ? 'video' : routes.photoTab;
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const programSlug = typeof req.query.program === 'string' ? req.query.program.trim() : '';
 
-    const [programs, photoResult, videoResult] = await Promise.all([
+    const [rawPrograms, photoResult, videoResult] = await Promise.all([
       programRepo.getAllPrograms(),
       photoRepo.getPaginatedPhotos({
         page: tab === 'foto' ? page : 1,
@@ -274,51 +319,56 @@ router.get('/galeri', publicPageCache, async (req, res, next) => {
       }),
     ]);
 
+    const programs = rawPrograms.map((p) => localizeProgram(p, lang));
     const activeProgram = programSlug
       ? programs.find((p) => p.slug === programSlug) || null
       : null;
 
     const photos = photoResult.items.map((photo) => ({
-      ...photo,
+      ...localizePhoto(photo, lang),
       donateLink: buildPhotoDonateUrl(photo),
     }));
 
     const videos = videoResult.items.map((video) => ({
-      ...video,
+      ...localizeVideo(video, lang),
       donateLink: buildVideoDonateUrl(video),
     }));
 
     const activeResult = tab === 'video' ? videoResult : photoResult;
-    const queryParts = [`tab=${tab}`];
-    if (activeProgram) queryParts.push(`program=${encodeURIComponent(activeProgram.slug)}`);
-    if (activeResult.page > 1) queryParts.push(`page=${activeResult.page}`);
-    const canonicalPath = `/galeri?${queryParts.join('&')}`;
+    const switchPaths = buildSwitchPaths('gallery', {
+      tab: tab === 'video' ? 'video' : 'foto',
+      program: activeProgram ? activeProgram.slug : '',
+      page: activeResult.page,
+    });
+    res.locals.switchPaths = switchPaths;
 
     const pageTitle =
       tab === 'video'
-        ? `Galeri Video Kemanusiaan Palestina${activeProgram ? ` - ${activeProgram.title}` : ''}`
-        : `Galeri Foto Kemanusiaan Palestina${activeProgram ? ` - ${activeProgram.title}` : ''}`;
+        ? `${t.galleryTabVideo} - ${settings.site_name}${activeProgram ? ` (${activeProgram.title})` : ''}`
+        : `${t.galleryTabPhoto} - ${settings.site_name}${activeProgram ? ` (${activeProgram.title})` : ''}`;
 
     const meta = buildMeta({
       title: pageTitle,
-      description:
-        'Dokumentasi foto dan video penyaluran bantuan kemanusiaan Program Palestina Dompet Dhuafa. Klik untuk mendukung langsung program terkait di digital.dompetdhuafa.org.',
-      canonicalPath,
+      description: `${t.gallerySubPrefix} digital.dompetdhuafa.org ${t.gallerySubSuffix}`,
+      canonicalPath: switchPaths[lang],
+      alternates: switchPaths,
+      lang,
       ogType: 'website',
+      settings,
     });
 
     const breadcrumbs = [
-      { name: 'Beranda', url: '/' },
-      { name: 'Galeri Dokumentasi', url: '/galeri' },
+      { name: t.breadcrumbHome, url: routes.home },
+      { name: t.breadcrumbGallery, url: routes.gallery },
     ];
 
     const jsonLdList = [
-      buildOrganizationJsonLd(),
+      buildOrganizationJsonLd(settings),
       buildBreadcrumbJsonLd(breadcrumbs),
-      ...(tab === 'video' ? videos.map((v) => buildVideoObjectJsonLd(v)) : []),
+      ...(tab === 'video' ? videos.map((v) => buildVideoObjectJsonLd(v, settings, lang)) : []),
     ];
 
-    const extraParts = [`tab=${tab}`];
+    const extraParts = [`tab=${tabQueryVal}`];
     if (activeProgram) {
       extraParts.push(`program=${encodeURIComponent(activeProgram.slug)}`);
     }
@@ -328,6 +378,7 @@ router.get('/galeri', publicPageCache, async (req, res, next) => {
       jsonLdList,
       activeNav: 'galeri',
       tab,
+      tabQueryVal,
       programs,
       activeProgram,
       photos,
@@ -338,7 +389,7 @@ router.get('/galeri', publicPageCache, async (req, res, next) => {
         page: activeResult.page,
         totalPages: activeResult.totalPages,
         total: activeResult.total,
-        basePath: '/galeri',
+        basePath: routes.gallery,
         extraQuery: extraParts.join('&'),
       },
       breadcrumbs,
@@ -346,6 +397,18 @@ router.get('/galeri', publicPageCache, async (req, res, next) => {
   } catch (err) {
     next(err);
   }
-});
+}
+
+// Indonesian Routes (Default)
+router.get('/', publicPageCache, handleHome);
+router.get('/berita', publicPageCache, handleNewsList);
+router.get('/berita/:slug', publicPageCache, handleNewsDetail);
+router.get('/galeri', publicPageCache, handleGallery);
+
+// English Routes (/en)
+router.get('/en', publicPageCache, handleHome);
+router.get('/en/news', publicPageCache, handleNewsList);
+router.get('/en/news/:slug', publicPageCache, handleNewsDetail);
+router.get('/en/gallery', publicPageCache, handleGallery);
 
 module.exports = router;

@@ -1,11 +1,15 @@
+  <% if (settings.show_solidarity_bar === '1') { %>
   <div class="solidarity-bar" aria-hidden="true"></div>
+  <% } %>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="/" aria-label="Beranda Program Palestina - Dompet Dhuafa">
-        <img src="/images/logo-dd-palestina.svg" alt="Logo Dompet Dhuafa Program Palestina" width="40" height="40" class="brand-logo">
+      <a class="brand" href="<%= routes.home %>" aria-label="<%= t.navHome %> <%= siteName %>">
+        <img src="<%= settings.logo_url %>" alt="Logo <%= siteName %>" width="40" height="40" class="brand-logo">
         <span class="brand-text">
-          <span class="brand-title">Program Palestina</span>
-          <span class="brand-sub">Dompet Dhuafa</span>
+          <span class="brand-title"><%= settings.site_name %></span>
+          <% if (settings.site_brand_sub) { %>
+          <span class="brand-sub"><%= settings.site_brand_sub %></span>
+          <% } %>
         </span>
       </a>
 
@@ -14,7 +18,7 @@
         class="nav-toggle"
         aria-expanded="false"
         aria-controls="primary-nav"
-        aria-label="Buka menu navigasi"
+        aria-label="<%= t.navToggleAria %>"
         data-nav-toggle
       >
         <span class="nav-toggle-bar"></span>
@@ -22,21 +26,39 @@
         <span class="nav-toggle-bar"></span>
       </button>
 
-      <nav id="primary-nav" class="primary-nav" aria-label="Navigasi utama">
+      <nav id="primary-nav" class="primary-nav" aria-label="<%= t.navAria %>">
         <ul class="nav-list">
-          <li><a href="/" class="<%= activeNav === 'home' ? 'is-active' : '' %>" <%- activeNav === 'home' ? 'aria-current="page"' : '' %>>Beranda</a></li>
-          <li><a href="/#program">Program</a></li>
-          <li><a href="/berita" class="<%= activeNav === 'berita' ? 'is-active' : '' %>" <%- activeNav === 'berita' ? 'aria-current="page"' : '' %>>Berita</a></li>
-          <li><a href="/galeri" class="<%= activeNav === 'galeri' ? 'is-active' : '' %>" <%- activeNav === 'galeri' ? 'aria-current="page"' : '' %>>Galeri</a></li>
-          <li><a href="/#faq">FAQ</a></li>
+          <li><a href="<%= routes.home %>" class="<%= activeNav === 'home' ? 'is-active' : '' %>" <%- activeNav === 'home' ? 'aria-current="page"' : '' %>><%= t.navHome %></a></li>
+          <li><a href="<%= routes.programsAnchor %>"><%= t.navProgram %></a></li>
+          <li><a href="<%= routes.news %>" class="<%= activeNav === 'berita' ? 'is-active' : '' %>" <%- activeNav === 'berita' ? 'aria-current="page"' : '' %>><%= t.navNews %></a></li>
+          <li><a href="<%= routes.gallery %>" class="<%= activeNav === 'galeri' ? 'is-active' : '' %>" <%- activeNav === 'galeri' ? 'aria-current="page"' : '' %>><%= t.navGallery %></a></li>
+          <li><a href="<%= routes.faqAnchor %>"><%= t.navFaq %></a></li>
         </ul>
+
+        <div class="lang-switch" role="group" aria-label="<%= t.langSwitchAria %>">
+          <a
+            href="<%= switchPaths.id %>"
+            hreflang="id"
+            lang="id"
+            class="lang-btn <%= lang === 'id' ? 'is-active' : '' %>"
+            <%- lang === 'id' ? 'aria-current="true"' : '' %>
+          >ID</a>
+          <a
+            href="<%= switchPaths.en %>"
+            hreflang="en"
+            lang="en"
+            class="lang-btn <%= lang === 'en' ? 'is-active' : '' %>"
+            <%- lang === 'en' ? 'aria-current="true"' : '' %>
+          >EN</a>
+        </div>
+
         <a
           href="<%= navDonateUrl %>"
           class="btn btn-primary btn-sm nav-cta"
           target="_blank"
           rel="noopener noreferrer"
         >
-          Donasi Sekarang
+          <%= settings.nav_cta_text %>
         </a>
       </nav>
     </div>

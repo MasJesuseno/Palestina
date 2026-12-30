@@ -5,10 +5,10 @@ const { query, queryWithLimit } = require('../config/db');
 async function getTopVideos(limit = 4) {
   const safeLimit = Math.max(1, Math.min(20, Number.parseInt(limit, 10) || 4));
   return queryWithLimit(
-    `SELECT mv.id, mv.program_id, mv.title, mv.thumbnail_url, mv.video_embed_url,
+    `SELECT mv.id, mv.program_id, mv.title, mv.title_en, mv.thumbnail_url, mv.video_embed_url,
             mv.duration_sec, mv.donate_url, mv.sort_order, mv.created_at,
-            p.title AS program_title, p.slug AS program_slug,
-            p.donate_url AS program_donate_url
+            p.title AS program_title, p.title_en AS program_title_en,
+            p.slug AS program_slug, p.donate_url AS program_donate_url
      FROM media_videos mv
      INNER JOIN programs p ON p.id = mv.program_id
      ORDER BY mv.sort_order ASC, mv.created_at DESC, mv.id DESC
@@ -35,10 +35,10 @@ async function getPaginatedVideos({ page = 1, pageSize = 6, programSlug = null }
   const total = Number(countRows[0]?.total || 0);
 
   const items = await queryWithLimit(
-    `SELECT mv.id, mv.program_id, mv.title, mv.thumbnail_url, mv.video_embed_url,
+    `SELECT mv.id, mv.program_id, mv.title, mv.title_en, mv.thumbnail_url, mv.video_embed_url,
             mv.duration_sec, mv.donate_url, mv.sort_order, mv.created_at,
-            p.title AS program_title, p.slug AS program_slug,
-            p.donate_url AS program_donate_url
+            p.title AS program_title, p.title_en AS program_title_en,
+            p.slug AS program_slug, p.donate_url AS program_donate_url
      FROM media_videos mv
      INNER JOIN programs p ON p.id = mv.program_id
      ${whereSql}
@@ -58,7 +58,7 @@ async function getPaginatedVideos({ page = 1, pageSize = 6, programSlug = null }
 
 async function getAllVideosForAdmin() {
   return query(
-    `SELECT mv.id, mv.program_id, mv.title, mv.thumbnail_url, mv.video_embed_url,
+    `SELECT mv.id, mv.program_id, mv.title, mv.title_en, mv.thumbnail_url, mv.video_embed_url,
             mv.duration_sec, mv.donate_url, mv.sort_order, mv.created_at,
             p.title AS program_title, p.slug AS program_slug
      FROM media_videos mv
@@ -69,7 +69,7 @@ async function getAllVideosForAdmin() {
 
 async function getVideoById(id) {
   const rows = await query(
-    `SELECT id, program_id, title, thumbnail_url, video_embed_url, duration_sec,
+    `SELECT id, program_id, title, title_en, thumbnail_url, video_embed_url, duration_sec,
             donate_url, sort_order, created_at
      FROM media_videos
      WHERE id = ?
@@ -82,6 +82,7 @@ async function getVideoById(id) {
 async function createVideo({
   program_id,
   title,
+  title_en,
   thumbnail_url,
   video_embed_url,
   duration_sec,
@@ -89,11 +90,15 @@ async function createVideo({
   sort_order,
 }) {
   const result = await query(
-    `INSERT INTO media_videos (program_id, title, thumbnail_url, video_embed_url, duration_sec, donate_url, sort_order)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO media_videos (
+       program_id, title, title_en, thumbnail_url, video_embed_url,
+       duration_sec, donate_url, sort_order
+     )
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       program_id,
       title,
+      title_en || null,
       thumbnail_url,
       video_embed_url,
       Math.max(0, Number.parseInt(duration_sec, 10) || 0),
@@ -109,6 +114,7 @@ async function updateVideo(
   {
     program_id,
     title,
+    title_en,
     thumbnail_url,
     video_embed_url,
     duration_sec,
@@ -118,12 +124,13 @@ async function updateVideo(
 ) {
   await query(
     `UPDATE media_videos
-     SET program_id = ?, title = ?, thumbnail_url = ?, video_embed_url = ?,
+     SET program_id = ?, title = ?, title_en = ?, thumbnail_url = ?, video_embed_url = ?,
          duration_sec = ?, donate_url = ?, sort_order = ?
      WHERE id = ?`,
     [
       program_id,
       title,
+      title_en || null,
       thumbnail_url,
       video_embed_url,
       Math.max(0, Number.parseInt(duration_sec, 10) || 0),

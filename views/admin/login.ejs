@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title %> | <%= siteName %></title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" href="<%= settings.favicon_url || '/favicon.svg' %>">
   <link rel="stylesheet" href="/css/admin.css">
 </head>
 <body class="admin-login-body">
   <main class="login-card">
     <div class="login-head">
-      <img src="/images/logo-dd-palestina.svg" alt="Logo Dompet Dhuafa" width="44" height="44">
+      <img src="<%= settings.logo_url || '/images/logo-dd-palestina.svg' %>" alt="Logo <%= siteName %>" width="44" height="44">
       <h1>Panel Admin</h1>
-      <p>Program Palestina — Dompet Dhuafa</p>
+      <p><%= siteName %></p>
     </div>
 
     <% if (error) { %>

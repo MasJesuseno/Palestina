@@ -18,36 +18,35 @@
         </ol>
       </nav>
 
-      <h1>Galeri Dokumentasi Program Palestina</h1>
+      <h1><%= t.galleryTitle %></h1>
       <p class="page-banner-sub">
-        Rekam jejak foto dan video penyaluran bantuan kemanusiaan. Setiap item terhubung langsung ke
-        portal donasi resmi <strong>digital.dompetdhuafa.org</strong> sesuai program terkait.
+        <%= t.gallerySubPrefix %> <strong>digital.dompetdhuafa.org</strong> <%= t.gallerySubSuffix %>
       </p>
 
-      <div class="gallery-tabs" role="navigation" aria-label="Pilih tipe galeri">
+      <div class="gallery-tabs" role="navigation" aria-label="<%= t.galleryTabsAria %>">
         <a
-          href="/galeri?tab=foto<%= activeProgram ? '&program=' + encodeURIComponent(activeProgram.slug) : '' %>"
+          href="<%= routes.gallery %>?tab=<%= routes.photoTab %><%= activeProgram ? '&program=' + encodeURIComponent(activeProgram.slug) : '' %>"
           class="tab-link <%= tab === 'foto' ? 'is-active' : '' %>"
           <%- tab === 'foto' ? 'aria-current="page"' : '' %>
         >
-          Galeri Foto (<%= photoTotal %>)
+          <%= t.galleryTabPhoto %> (<%= photoTotal %>)
         </a>
         <a
-          href="/galeri?tab=video<%= activeProgram ? '&program=' + encodeURIComponent(activeProgram.slug) : '' %>"
+          href="<%= routes.gallery %>?tab=video<%= activeProgram ? '&program=' + encodeURIComponent(activeProgram.slug) : '' %>"
           class="tab-link <%= tab === 'video' ? 'is-active' : '' %>"
           <%- tab === 'video' ? 'aria-current="page"' : '' %>
         >
-          Galeri Video (<%= videoTotal %>)
+          <%= t.galleryTabVideo %> (<%= videoTotal %>)
         </a>
       </div>
 
-      <div class="filter-bar" role="navigation" aria-label="Filter galeri berdasarkan program">
-        <a href="/galeri?tab=<%= tab %>" class="filter-chip <%= !activeProgram ? 'is-active' : '' %>">
-          Semua Program
+      <div class="filter-bar" role="navigation" aria-label="<%= t.filterGalleryAria %>">
+        <a href="<%= routes.gallery %>?tab=<%= tabQueryVal %>" class="filter-chip <%= !activeProgram ? 'is-active' : '' %>">
+          <%= t.filterAllPrograms %>
         </a>
         <% programs.forEach(function(prog) { %>
         <a
-          href="/galeri?tab=<%= tab %>&program=<%= encodeURIComponent(prog.slug) %>"
+          href="<%= routes.gallery %>?tab=<%= tabQueryVal %>&program=<%= encodeURIComponent(prog.slug) %>"
           class="filter-chip <%= activeProgram && activeProgram.slug === prog.slug ? 'is-active' : '' %>"
         >
           <%= prog.category %>
@@ -60,12 +59,12 @@
   <section class="section">
     <div class="container">
       <% if (tab === 'foto') { %>
-        <h2 class="sr-only">Daftar Foto Kemanusiaan Palestina</h2>
+        <h2 class="sr-only"><%= t.galleryPhotoListHeading %></h2>
         <% if (!photos.length) { %>
         <div class="empty-state">
-          <h3>Belum Ada Foto untuk Filter Ini</h3>
-          <p>Silakan pilih program lain atau lihat seluruh dokumentasi foto.</p>
-          <a href="/galeri?tab=foto" class="btn btn-primary btn-sm">Semua Foto</a>
+          <h3><%= t.galleryEmptyPhotoTitle %></h3>
+          <p><%= t.galleryEmptyPhotoText %></p>
+          <a href="<%= routes.gallery %>?tab=<%= routes.photoTab %>" class="btn btn-primary btn-sm"><%= t.galleryEmptyPhotoBtn %></a>
         </div>
         <% } else { %>
         <div class="grid grid-3">
@@ -75,12 +74,12 @@
         </div>
         <% } %>
       <% } else { %>
-        <h2 class="sr-only">Daftar Video Dokumentasi Palestina</h2>
+        <h2 class="sr-only"><%= t.galleryVideoListHeading %></h2>
         <% if (!videos.length) { %>
         <div class="empty-state">
-          <h3>Belum Ada Video untuk Filter Ini</h3>
-          <p>Silakan pilih program lain atau lihat seluruh dokumentasi video.</p>
-          <a href="/galeri?tab=video" class="btn btn-primary btn-sm">Semua Video</a>
+          <h3><%= t.galleryEmptyVideoTitle %></h3>
+          <p><%= t.galleryEmptyVideoText %></p>
+          <a href="<%= routes.gallery %>?tab=video" class="btn btn-primary btn-sm"><%= t.galleryEmptyVideoBtn %></a>
         </div>
         <% } else { %>
         <div class="grid grid-2">

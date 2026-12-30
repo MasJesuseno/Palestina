@@ -3,7 +3,7 @@
 <div class="page-head">
   <div>
     <h1><%= mode === 'edit' ? 'Edit Foto Galeri' : 'Tambah Foto Galeri' %></h1>
-    <p>Alt text deskriptif wajib diisi untuk aksesibilitas dan SEO gambar.</p>
+    <p>Isi judul, alt text, dan caption dalam Bahasa Indonesia (wajib) dan English (opsional).</p>
   </div>
   <a href="/admin/photos" class="btn-admin btn-admin-outline">&larr; Kembali</a>
 </div>
@@ -31,14 +31,26 @@
       </div>
     </div>
 
-    <div class="form-group">
-      <label for="title">Judul Foto *</label>
-      <input type="text" id="title" name="title" value="<%= photo.title || '' %>" required maxlength="200">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="title">Judul Foto (ID) *</label>
+        <input type="text" id="title" name="title" value="<%= photo.title || '' %>" required maxlength="200">
+      </div>
+      <div class="form-group">
+        <label for="title_en">Photo Title (EN)</label>
+        <input type="text" id="title_en" name="title_en" value="<%= photo.title_en || '' %>" maxlength="200">
+      </div>
     </div>
 
-    <div class="form-group">
-      <label for="alt_text">Alt Text Deskriptif *</label>
-      <input type="text" id="alt_text" name="alt_text" value="<%= photo.alt_text || '' %>" required maxlength="255">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="alt_text">Alt Text Deskriptif (ID) *</label>
+        <input type="text" id="alt_text" name="alt_text" value="<%= photo.alt_text || '' %>" required maxlength="255">
+      </div>
+      <div class="form-group">
+        <label for="alt_text_en">Descriptive Alt Text (EN)</label>
+        <input type="text" id="alt_text_en" name="alt_text_en" value="<%= photo.alt_text_en || '' %>" maxlength="255">
+      </div>
     </div>
 
     <div class="form-row">
@@ -52,9 +64,15 @@
       </div>
     </div>
 
-    <div class="form-group">
-      <label for="caption">Caption Singkat</label>
-      <textarea id="caption" name="caption" rows="3" maxlength="500"><%= photo.caption || '' %></textarea>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="caption">Caption Singkat (ID)</label>
+        <textarea id="caption" name="caption" rows="3" maxlength="500"><%= photo.caption || '' %></textarea>
+      </div>
+      <div class="form-group">
+        <label for="caption_en">Short Caption (EN)</label>
+        <textarea id="caption_en" name="caption_en" rows="3" maxlength="500"><%= photo.caption_en || '' %></textarea>
+      </div>
     </div>
 
     <div class="form-actions">

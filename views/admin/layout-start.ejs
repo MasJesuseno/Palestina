@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title %> | Admin <%= siteName %></title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" href="<%= settings.favicon_url || '/favicon.svg' %>">
   <link rel="stylesheet" href="/css/admin.css">
 </head>
 <body class="admin-body">
   <header class="admin-topbar">
     <div class="admin-topbar-inner">
       <a class="admin-brand" href="/admin">
-        <img src="/images/logo-dd-palestina.svg" alt="Logo" width="30" height="30">
-        <span>Admin Program Palestina</span>
+        <img src="<%= settings.logo_url || '/images/logo-dd-palestina.svg' %>" alt="Logo" width="30" height="30">
+        <span>Admin <%= settings.site_name %></span>
       </a>
       <nav class="admin-nav" aria-label="Menu Admin">
         <a href="/admin" class="<%= activeMenu === 'dashboard' ? 'is-active' : '' %>">Dashboard</a>
@@ -21,7 +21,10 @@
         <a href="/admin/news" class="<%= activeMenu === 'news' ? 'is-active' : '' %>">Berita</a>
         <a href="/admin/photos" class="<%= activeMenu === 'photos' ? 'is-active' : '' %>">Foto</a>
         <a href="/admin/videos" class="<%= activeMenu === 'videos' ? 'is-active' : '' %>">Video</a>
-        <a href="/" target="_blank" rel="noopener noreferrer">Lihat Situs &nearr;</a>
+        <a href="/admin/faqs" class="<%= activeMenu === 'faqs' ? 'is-active' : '' %>">FAQ</a>
+        <a href="/admin/settings" class="<%= activeMenu === 'settings' ? 'is-active' : '' %>">Pengaturan Web</a>
+        <a href="/" target="_blank" rel="noopener noreferrer">Situs ID &nearr;</a>
+        <a href="/en" target="_blank" rel="noopener noreferrer">Site EN &nearr;</a>
       </nav>
       <div class="admin-user">
         <span><%= admin ? admin.username : '' %></span>

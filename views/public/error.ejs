@@ -1,21 +1,22 @@
 <%- include('../partials/head', {
   meta: typeof meta !== 'undefined' ? meta : {
-    title: (title || 'Terjadi Kesalahan') + ' | ' + siteName,
-    description: message || 'Terjadi kesalahan saat memproses halaman.',
+    title: (title || t.error500Title) + ' | ' + siteName,
+    description: message || t.error500Msg,
     canonical: siteUrl,
+    hreflangs: [],
     robots: 'noindex, nofollow',
     og: {
-      locale: 'id_ID',
+      locale: lang === 'en' ? 'en_US' : 'id_ID',
       type: 'website',
       siteName: siteName,
-      title: title || 'Terjadi Kesalahan',
+      title: title || t.error500Title,
       description: message || '',
       url: siteUrl,
       image: siteUrl + '/images/og-default.png'
     },
     twitter: {
       card: 'summary',
-      title: title || 'Terjadi Kesalahan',
+      title: title || t.error500Title,
       description: message || '',
       image: siteUrl + '/images/og-default.png'
     }
@@ -28,11 +29,11 @@
   <div class="container container-narrow">
     <div class="error-box">
       <span class="error-code"><%= statusCode || 500 %></span>
-      <h1><%= title || 'Terjadi Kendala' %></h1>
-      <p><%= message || 'Permintaan Anda tidak dapat diproses saat ini.' %></p>
+      <h1><%= title || t.error500Title %></h1>
+      <p><%= message || t.error500Msg %></p>
       <div class="error-actions">
-        <a href="/" class="btn btn-primary">Kembali ke Beranda</a>
-        <a href="/berita" class="btn btn-ghost">Lihat Berita Palestina</a>
+        <a href="<%= routes.home %>" class="btn btn-primary"><%= t.errorBackHome %></a>
+        <a href="<%= routes.news %>" class="btn btn-ghost"><%= t.errorViewNews %></a>
       </div>
     </div>
   </div>

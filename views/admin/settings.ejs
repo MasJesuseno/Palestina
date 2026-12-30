@@ -1,0 +1,256 @@
+<%- include('layout-start') %>
+
+<div class="page-head">
+  <div>
+    <h1>Pengaturan Umum &amp; Tampilan Web (ID &amp; EN)</h1>
+    <p>Atur nama web, logo, favicon, tagline, warna tema, hero, serta teks footer untuk Bahasa Indonesia dan English.</p>
+  </div>
+  <div class="actions-cell">
+    <a href="/" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline">Pratinjau ID &nearr;</a>
+    <a href="/en" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline">Preview EN &nearr;</a>
+  </div>
+</div>
+
+<form method="POST" action="/admin/settings" class="settings-stack">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <!-- 1. Identitas & SEO Dasar -->
+  <section class="panel settings-section">
+    <div class="panel-head">
+      <h2>1. Identitas Web &amp; SEO Dasar (ID &amp; EN)</h2>
+    </div>
+    <div class="admin-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="site_name">Nama Web (ID) *</label>
+          <input type="text" id="site_name" name="site_name" value="<%= formSettings.site_name %>" required maxlength="120">
+        </div>
+        <div class="form-group">
+          <label for="site_name_en">Website Name (EN)</label>
+          <input type="text" id="site_name_en" name="site_name_en" value="<%= formSettings.site_name_en %>" maxlength="120">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="site_brand_sub">Sub-Nama / Lembaga (ID)</label>
+          <input type="text" id="site_brand_sub" name="site_brand_sub" value="<%= formSettings.site_brand_sub %>" maxlength="120">
+        </div>
+        <div class="form-group">
+          <label for="site_brand_sub_en">Sub-Name / Organization (EN)</label>
+          <input type="text" id="site_brand_sub_en" name="site_brand_sub_en" value="<%= formSettings.site_brand_sub_en %>" maxlength="120">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="site_tagline">Tagline Utama / H1 Beranda (ID) *</label>
+          <input type="text" id="site_tagline" name="site_tagline" value="<%= formSettings.site_tagline %>" required maxlength="220">
+        </div>
+        <div class="form-group">
+          <label for="site_tagline_en">Main Tagline / Home H1 (EN)</label>
+          <input type="text" id="site_tagline_en" name="site_tagline_en" value="<%= formSettings.site_tagline_en %>" maxlength="220">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="meta_description">Meta Description Default (ID) *</label>
+          <textarea id="meta_description" name="meta_description" rows="3" required maxlength="320"><%= formSettings.meta_description %></textarea>
+        </div>
+        <div class="form-group">
+          <label for="meta_description_en">Default Meta Description (EN)</label>
+          <textarea id="meta_description_en" name="meta_description_en" rows="3" maxlength="320"><%= formSettings.meta_description_en %></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Logo, Favicon & Aset Visual -->
+  <section class="panel settings-section">
+    <div class="panel-head">
+      <h2>2. Logo, Favicon &amp; Gambar Utama</h2>
+    </div>
+    <div class="admin-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="logo_url">URL Logo Web *</label>
+          <div class="asset-input-row">
+            <img id="preview-logo" src="<%= formSettings.logo_url %>" alt="Pratinjau Logo" width="44" height="44" class="asset-preview">
+            <input type="text" id="logo_url" name="logo_url" value="<%= formSettings.logo_url %>" required maxlength="500" data-preview-target="preview-logo">
+          </div>
+          <span class="field-hint">Path lokal (<code>/images/...</code>) atau URL HTTPS (SVG/WebP/PNG).</span>
+        </div>
+
+        <div class="form-group">
+          <label for="favicon_url">URL Favicon *</label>
+          <div class="asset-input-row">
+            <img id="preview-favicon" src="<%= formSettings.favicon_url %>" alt="Pratinjau Favicon" width="36" height="36" class="asset-preview asset-preview-sm">
+            <input type="text" id="favicon_url" name="favicon_url" value="<%= formSettings.favicon_url %>" required maxlength="500" data-preview-target="preview-favicon">
+          </div>
+          <span class="field-hint">Contoh: <code>/favicon.svg</code> atau URL ikon PNG/ICO.</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="hero_image_url">URL Gambar Hero Beranda *</label>
+          <div class="asset-input-row">
+            <img id="preview-hero" src="<%= formSettings.hero_image_url %>" alt="Pratinjau Hero" width="72" height="45" class="asset-preview asset-preview-wide">
+            <input type="text" id="hero_image_url" name="hero_image_url" value="<%= formSettings.hero_image_url %>" required maxlength="500" data-preview-target="preview-hero">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="og_image_url">URL Default Open Graph Image *</label>
+          <div class="asset-input-row">
+            <img id="preview-og" src="<%= formSettings.og_image_url %>" alt="Pratinjau OG" width="72" height="40" class="asset-preview asset-preview-wide">
+            <input type="text" id="og_image_url" name="og_image_url" value="<%= formSettings.og_image_url %>" required maxlength="500" data-preview-target="preview-og">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Warna & Tampilan Tema -->
+  <section class="panel settings-section">
+    <div class="panel-head">
+      <h2>3. Warna Tema &amp; Tampilan</h2>
+    </div>
+    <div class="admin-form">
+      <div class="color-grid">
+        <div class="form-group">
+          <label for="primary_color">Warna Utama (Brand)</label>
+          <div class="color-field">
+            <input type="color" value="<%= formSettings.primary_color %>" aria-label="Pilih warna utama" data-color-picker="primary_color">
+            <input type="text" id="primary_color" name="primary_color" value="<%= formSettings.primary_color %>" pattern="^#[0-9A-Fa-f]{6}$" maxlength="7" required data-color-hex>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="primary_dark_color">Warna Utama Gelap (Hover)</label>
+          <div class="color-field">
+            <input type="color" value="<%= formSettings.primary_dark_color %>" aria-label="Pilih warna utama gelap" data-color-picker="primary_dark_color">
+            <input type="text" id="primary_dark_color" name="primary_dark_color" value="<%= formSettings.primary_dark_color %>" pattern="^#[0-9A-Fa-f]{6}$" maxlength="7" required data-color-hex>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="accent_color">Warna Aksen (Tombol Donasi)</label>
+          <div class="color-field">
+            <input type="color" value="<%= formSettings.accent_color %>" aria-label="Pilih warna aksen" data-color-picker="accent_color">
+            <input type="text" id="accent_color" name="accent_color" value="<%= formSettings.accent_color %>" pattern="^#[0-9A-Fa-f]{6}$" maxlength="7" required data-color-hex>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group form-check">
+        <label>
+          <input type="checkbox" name="show_solidarity_bar" value="1" <%= formSettings.show_solidarity_bar === '1' ? 'checked' : '' %>>
+          Tampilkan pita solidaritas Palestina (4px) di bagian paling atas header
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Konten Hero, CTA Donasi & Footer -->
+  <section class="panel settings-section">
+    <div class="panel-head">
+      <h2>4. Konten Hero, Tombol CTA &amp; Footer (ID &amp; EN)</h2>
+    </div>
+    <div class="admin-form">
+      <div class="form-group">
+        <label for="donation_default_path">Path Donasi Default (di digital.dompetdhuafa.org)</label>
+        <input type="text" id="donation_default_path" name="donation_default_path" value="<%= formSettings.donation_default_path %>" maxlength="200" placeholder="/donasi/palestina">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="hero_kicker">Label Kicker Hero (ID)</label>
+          <input type="text" id="hero_kicker" name="hero_kicker" value="<%= formSettings.hero_kicker %>" maxlength="100">
+        </div>
+        <div class="form-group">
+          <label for="hero_kicker_en">Hero Kicker Label (EN)</label>
+          <input type="text" id="hero_kicker_en" name="hero_kicker_en" value="<%= formSettings.hero_kicker_en %>" maxlength="100">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="hero_lead">Paragraf Pembuka Hero (ID)</label>
+          <textarea id="hero_lead" name="hero_lead" rows="3" maxlength="500"><%= formSettings.hero_lead %></textarea>
+        </div>
+        <div class="form-group">
+          <label for="hero_lead_en">Hero Intro Paragraph (EN)</label>
+          <textarea id="hero_lead_en" name="hero_lead_en" rows="3" maxlength="500"><%= formSettings.hero_lead_en %></textarea>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="hero_cta_text">Teks Tombol CTA Hero (ID)</label>
+          <input type="text" id="hero_cta_text" name="hero_cta_text" value="<%= formSettings.hero_cta_text %>" maxlength="80">
+        </div>
+        <div class="form-group">
+          <label for="hero_cta_text_en">Hero CTA Button Text (EN)</label>
+          <input type="text" id="hero_cta_text_en" name="hero_cta_text_en" value="<%= formSettings.hero_cta_text_en %>" maxlength="80">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nav_cta_text">Teks Tombol CTA Navbar (ID)</label>
+          <input type="text" id="nav_cta_text" name="nav_cta_text" value="<%= formSettings.nav_cta_text %>" maxlength="60">
+        </div>
+        <div class="form-group">
+          <label for="nav_cta_text_en">Navbar CTA Button Text (EN)</label>
+          <input type="text" id="nav_cta_text_en" name="nav_cta_text_en" value="<%= formSettings.nav_cta_text_en %>" maxlength="60">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="footer_description">Deskripsi Singkat Footer (ID)</label>
+          <textarea id="footer_description" name="footer_description" rows="3" maxlength="450"><%= formSettings.footer_description %></textarea>
+        </div>
+        <div class="form-group">
+          <label for="footer_description_en">Footer Short Description (EN)</label>
+          <textarea id="footer_description_en" name="footer_description_en" rows="3" maxlength="450"><%= formSettings.footer_description_en %></textarea>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="footer_copyright">Teks Hak Cipta Footer (ID)</label>
+          <input type="text" id="footer_copyright" name="footer_copyright" value="<%= formSettings.footer_copyright %>" maxlength="220">
+        </div>
+        <div class="form-group">
+          <label for="footer_copyright_en">Footer Copyright Text (EN)</label>
+          <input type="text" id="footer_copyright_en" name="footer_copyright_en" value="<%= formSettings.footer_copyright_en %>" maxlength="220">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="footer_tagline">Tagline Kanan Bawah Footer (ID)</label>
+          <input type="text" id="footer_tagline" name="footer_tagline" value="<%= formSettings.footer_tagline %>" maxlength="140">
+        </div>
+        <div class="form-group">
+          <label for="footer_tagline_en">Footer Bottom Tagline (EN)</label>
+          <input type="text" id="footer_tagline_en" name="footer_tagline_en" value="<%= formSettings.footer_tagline_en %>" maxlength="140">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="settings-footer-bar">
+    <button type="submit" class="btn-admin btn-admin-primary btn-admin-lg">Simpan Semua Pengaturan</button>
+  </div>
+</form>
+
+<form method="POST" action="/admin/settings/reset" class="reset-form" data-confirm="Kembalikan seluruh pengaturan web (ID & EN) ke nilai bawaan (default)?">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <button type="submit" class="btn-admin btn-admin-outline">Reset ke Pengaturan Default</button>
+</form>
+
+<%- include('layout-end') %>

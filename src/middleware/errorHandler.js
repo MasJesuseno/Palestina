@@ -2,24 +2,31 @@
 
 const env = require('../config/env');
 const { buildMeta } = require('../utils/seo');
+const { getDictionary } = require('../utils/i18n');
 
 function notFoundHandler(req, res) {
+  const lang = res.locals.lang || 'id';
+  const t = res.locals.t || getDictionary(lang);
+
   if (req.originalUrl.startsWith('/api/')) {
-    return res.status(404).json({ error: 'Endpoint tidak ditemukan.' });
+    return res.status(404).json({
+      error: lang === 'en' ? 'Endpoint not found.' : 'Endpoint tidak ditemukan.',
+    });
   }
 
   const meta = buildMeta({
-    title: 'Halaman Tidak Ditemukan (404)',
-    description: 'Halaman yang Anda cari tidak ditemukan di portal Program Palestina Dompet Dhuafa.',
+    title: `${t.error404Title} (404)`,
+    description: t.error404Msg,
     canonicalPath: req.path || '/',
+    lang,
     robots: 'noindex, follow',
+    settings: res.locals.settings || null,
   });
 
   return res.status(404).render('public/error', {
     statusCode: 404,
-    title: 'Halaman Tidak Ditemukan',
-    message:
-      'Maaf, halaman yang Anda cari tidak tersedia atau telah dipindahkan. Anda dapat kembali ke beranda atau menjelajahi berita terbaru.',
+    title: t.error404Title,
+    message: t.error404Msg,
     meta,
     jsonLdList: [],
   });
@@ -27,7 +34,10 @@ function notFoundHandler(req, res) {
 
 // eslint-disable-next-line no-unused-vars
 function errorHandler(err, req, res, next) {
+  const lang = res.locals.lang || 'id';
+  const t = res.locals.t || getDictionary(lang);
   const statusCode = err.statusCode || err.status || 500;
+
   if (!env.isProd) {
     console.error('[App Error]', err);
   } else {
@@ -36,15 +46,17 @@ function errorHandler(err, req, res, next) {
 
   if (req.originalUrl.startsWith('/api/')) {
     return res.status(statusCode).json({
-      error: statusCode >= 500 ? 'Terjadi kesalahan pada server.' : err.message,
+      error: statusCode >= 500 ? t.error500Msg : err.message,
     });
   }
 
   const meta = buildMeta({
-    title: statusCode >= 500 ? 'Gangguan Server' : 'Permintaan Tidak Dapat Diproses',
-    description: 'Terjadi kendala saat memproses permintaan Anda.',
+    title: statusCode >= 500 ? t.error500Title : 'Error',
+    description: t.error500Msg,
     canonicalPath: req.path || '/',
+    lang,
     robots: 'noindex, nofollow',
+    settings: res.locals.settings || null,
   });
 
   const isDbConnError =
@@ -55,14 +67,16 @@ function errorHandler(err, req, res, next) {
       err.code === 'PROTOCOL_CONNECTION_LOST');
 
   const userMessage = isDbConnError
-    ? 'Koneksi ke database MySQL belum tersedia. Pastikan layanan MySQL aktif, konfigurasi .env sesuai, dan skema database telah diinisialisasi (npm run db:seed).'
+    ? lang === 'en'
+      ? 'MySQL database connection is unavailable. Ensure MySQL is running and initialized (npm run db:seed).'
+      : 'Koneksi ke database MySQL belum tersedia. Pastikan layanan MySQL aktif, konfigurasi .env sesuai, dan skema database telah diinisialisasi (npm run db:seed).'
     : statusCode >= 500
-      ? 'Terjadi kendala teknis sementara. Silakan muat ulang beberapa saat lagi.'
+      ? t.error500Msg
       : err.message;
 
   return res.status(statusCode).render('public/error', {
     statusCode,
-    title: statusCode >= 500 ? 'Terjadi Kendala Teknis' : 'Permintaan Ditolak',
+    title: statusCode >= 500 ? t.error500Title : 'Request Rejected',
     message: userMessage,
     meta,
     jsonLdList: [],

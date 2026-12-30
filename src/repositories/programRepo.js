@@ -4,7 +4,8 @@ const { query } = require('../config/db');
 
 async function getAllPrograms() {
   return query(
-    `SELECT id, title, slug, summary, category, donate_url, is_featured, updated_at
+    `SELECT id, title, title_en, slug, summary, summary_en, category, category_en,
+            donate_url, is_featured, updated_at
      FROM programs
      ORDER BY is_featured DESC, updated_at DESC, id ASC`
   );
@@ -13,7 +14,8 @@ async function getAllPrograms() {
 async function getFeaturedPrograms(limit = 4) {
   const safeLimit = Math.max(1, Math.min(20, Number.parseInt(limit, 10) || 4));
   return query(
-    `SELECT id, title, slug, summary, category, donate_url, is_featured, updated_at
+    `SELECT id, title, title_en, slug, summary, summary_en, category, category_en,
+            donate_url, is_featured, updated_at
      FROM programs
      WHERE is_featured = 1
      ORDER BY updated_at DESC, id ASC
@@ -23,7 +25,8 @@ async function getFeaturedPrograms(limit = 4) {
 
 async function getProgramById(id) {
   const rows = await query(
-    `SELECT id, title, slug, summary, category, donate_url, is_featured, updated_at
+    `SELECT id, title, title_en, slug, summary, summary_en, category, category_en,
+            donate_url, is_featured, updated_at
      FROM programs
      WHERE id = ?
      LIMIT 1`,
@@ -34,7 +37,8 @@ async function getProgramById(id) {
 
 async function getProgramBySlug(slug) {
   const rows = await query(
-    `SELECT id, title, slug, summary, category, donate_url, is_featured, updated_at
+    `SELECT id, title, title_en, slug, summary, summary_en, category, category_en,
+            donate_url, is_featured, updated_at
      FROM programs
      WHERE slug = ?
      LIMIT 1`,
@@ -43,21 +47,56 @@ async function getProgramBySlug(slug) {
   return rows[0] || null;
 }
 
-async function createProgram({ title, slug, summary, category, donate_url, is_featured }) {
+async function createProgram({
+  title,
+  title_en,
+  slug,
+  summary,
+  summary_en,
+  category,
+  category_en,
+  donate_url,
+  is_featured,
+}) {
   const result = await query(
-    `INSERT INTO programs (title, slug, summary, category, donate_url, is_featured)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    [title, slug, summary, category, donate_url, is_featured ? 1 : 0]
+    `INSERT INTO programs (title, title_en, slug, summary, summary_en, category, category_en, donate_url, is_featured)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      title,
+      title_en || null,
+      slug,
+      summary,
+      summary_en || null,
+      category,
+      category_en || null,
+      donate_url,
+      is_featured ? 1 : 0,
+    ]
   );
   return result.insertId;
 }
 
-async function updateProgram(id, { title, slug, summary, category, donate_url, is_featured }) {
+async function updateProgram(
+  id,
+  { title, title_en, slug, summary, summary_en, category, category_en, donate_url, is_featured }
+) {
   await query(
     `UPDATE programs
-     SET title = ?, slug = ?, summary = ?, category = ?, donate_url = ?, is_featured = ?
+     SET title = ?, title_en = ?, slug = ?, summary = ?, summary_en = ?,
+         category = ?, category_en = ?, donate_url = ?, is_featured = ?
      WHERE id = ?`,
-    [title, slug, summary, category, donate_url, is_featured ? 1 : 0, id]
+    [
+      title,
+      title_en || null,
+      slug,
+      summary,
+      summary_en || null,
+      category,
+      category_en || null,
+      donate_url,
+      is_featured ? 1 : 0,
+      id,
+    ]
   );
 }
 

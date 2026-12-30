@@ -7,11 +7,11 @@
     return pagination.basePath + (parts.length ? '?' + parts.join('&') : '');
   }
 %>
-<nav class="pagination" aria-label="Navigasi halaman">
+<nav class="pagination" aria-label="<%= t.paginationAria %>">
   <% if (pagination.page > 1) { %>
-  <a class="page-link" href="<%= pageUrl(pagination.page - 1) %>" rel="prev">&larr; Sebelumnya</a>
+  <a class="page-link" href="<%= pageUrl(pagination.page - 1) %>" rel="prev">&larr; <%= t.paginationPrev %></a>
   <% } else { %>
-  <span class="page-link is-disabled" aria-disabled="true">&larr; Sebelumnya</span>
+  <span class="page-link is-disabled" aria-disabled="true">&larr; <%= t.paginationPrev %></span>
   <% } %>
 
   <div class="page-numbers">
@@ -25,9 +25,9 @@
   </div>
 
   <% if (pagination.page < pagination.totalPages) { %>
-  <a class="page-link" href="<%= pageUrl(pagination.page + 1) %>" rel="next">Berikutnya &rarr;</a>
+  <a class="page-link" href="<%= pageUrl(pagination.page + 1) %>" rel="next"><%= t.paginationNext %> &rarr;</a>
   <% } else { %>
-  <span class="page-link is-disabled" aria-disabled="true">Berikutnya &rarr;</span>
+  <span class="page-link is-disabled" aria-disabled="true"><%= t.paginationNext %> &rarr;</span>
   <% } %>
 </nav>
 <% } %>

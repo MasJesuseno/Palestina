@@ -5,10 +5,13 @@ const { query, queryWithLimit } = require('../config/db');
 async function getLatestNews(limit = 3) {
   const safeLimit = Math.max(1, Math.min(20, Number.parseInt(limit, 10) || 3));
   return queryWithLimit(
-    `SELECT n.id, n.program_id, n.title, n.slug, n.excerpt, n.cover_image,
-            n.published_at, n.seo_title, n.seo_description,
-            p.title AS program_title, p.slug AS program_slug,
-            p.category AS program_category, p.donate_url AS program_donate_url
+    `SELECT n.id, n.program_id, n.title, n.title_en, n.slug, n.excerpt, n.excerpt_en,
+            n.cover_image, n.published_at, n.seo_title, n.seo_title_en,
+            n.seo_description, n.seo_description_en,
+            p.title AS program_title, p.title_en AS program_title_en,
+            p.slug AS program_slug,
+            p.category AS program_category, p.category_en AS program_category_en,
+            p.donate_url AS program_donate_url
      FROM news n
      INNER JOIN programs p ON p.id = n.program_id
      WHERE n.published_at <= NOW()
@@ -43,10 +46,13 @@ async function getPaginatedNews({ page = 1, pageSize = 6, programSlug = null } =
   const total = Number(countRows[0]?.total || 0);
 
   const items = await queryWithLimit(
-    `SELECT n.id, n.program_id, n.title, n.slug, n.excerpt, n.cover_image,
-            n.published_at, n.seo_title, n.seo_description,
-            p.title AS program_title, p.slug AS program_slug,
-            p.category AS program_category, p.donate_url AS program_donate_url
+    `SELECT n.id, n.program_id, n.title, n.title_en, n.slug, n.excerpt, n.excerpt_en,
+            n.cover_image, n.published_at, n.seo_title, n.seo_title_en,
+            n.seo_description, n.seo_description_en,
+            p.title AS program_title, p.title_en AS program_title_en,
+            p.slug AS program_slug,
+            p.category AS program_category, p.category_en AS program_category_en,
+            p.donate_url AS program_donate_url
      FROM news n
      INNER JOIN programs p ON p.id = n.program_id
      WHERE ${whereSql}
@@ -66,10 +72,13 @@ async function getPaginatedNews({ page = 1, pageSize = 6, programSlug = null } =
 
 async function getNewsBySlug(slug) {
   const rows = await query(
-    `SELECT n.id, n.program_id, n.title, n.slug, n.excerpt, n.content, n.cover_image,
-            n.published_at, n.seo_title, n.seo_description,
-            p.title AS program_title, p.slug AS program_slug,
-            p.summary AS program_summary, p.category AS program_category,
+    `SELECT n.id, n.program_id, n.title, n.title_en, n.slug, n.excerpt, n.excerpt_en,
+            n.content, n.content_en, n.cover_image, n.published_at,
+            n.seo_title, n.seo_title_en, n.seo_description, n.seo_description_en,
+            p.title AS program_title, p.title_en AS program_title_en,
+            p.slug AS program_slug,
+            p.summary AS program_summary, p.summary_en AS program_summary_en,
+            p.category AS program_category, p.category_en AS program_category_en,
             p.donate_url AS program_donate_url
      FROM news n
      INNER JOIN programs p ON p.id = n.program_id
@@ -83,8 +92,10 @@ async function getNewsBySlug(slug) {
 async function getRelatedNews(excludeId, programId, limit = 3) {
   const safeLimit = Math.max(1, Math.min(10, Number.parseInt(limit, 10) || 3));
   return queryWithLimit(
-    `SELECT n.id, n.title, n.slug, n.excerpt, n.cover_image, n.published_at,
-            p.title AS program_title, p.slug AS program_slug, p.category AS program_category
+    `SELECT n.id, n.title, n.title_en, n.slug, n.excerpt, n.excerpt_en, n.cover_image, n.published_at,
+            p.title AS program_title, p.title_en AS program_title_en,
+            p.slug AS program_slug,
+            p.category AS program_category, p.category_en AS program_category_en
      FROM news n
      INNER JOIN programs p ON p.id = n.program_id
      WHERE n.id <> ? AND n.published_at <= NOW()
@@ -96,7 +107,7 @@ async function getRelatedNews(excludeId, programId, limit = 3) {
 
 async function getAllNewsForAdmin() {
   return query(
-    `SELECT n.id, n.program_id, n.title, n.slug, n.excerpt, n.cover_image,
+    `SELECT n.id, n.program_id, n.title, n.title_en, n.slug, n.excerpt, n.cover_image,
             n.published_at, n.seo_title, n.seo_description,
             p.title AS program_title, p.slug AS program_slug
      FROM news n
@@ -107,8 +118,8 @@ async function getAllNewsForAdmin() {
 
 async function getNewsById(id) {
   const rows = await query(
-    `SELECT id, program_id, title, slug, excerpt, content, cover_image,
-            published_at, seo_title, seo_description
+    `SELECT id, program_id, title, title_en, slug, excerpt, excerpt_en, content, content_en,
+            cover_image, published_at, seo_title, seo_title_en, seo_description, seo_description_en
      FROM news
      WHERE id = ?
      LIMIT 1`,
@@ -129,27 +140,40 @@ async function getActiveNewsForSitemap() {
 async function createNews({
   program_id,
   title,
+  title_en,
   slug,
   excerpt,
+  excerpt_en,
   content,
+  content_en,
   cover_image,
   published_at,
   seo_title,
+  seo_title_en,
   seo_description,
+  seo_description_en,
 }) {
   const result = await query(
-    `INSERT INTO news (program_id, title, slug, excerpt, content, cover_image, published_at, seo_title, seo_description)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO news (
+       program_id, title, title_en, slug, excerpt, excerpt_en, content, content_en,
+       cover_image, published_at, seo_title, seo_title_en, seo_description, seo_description_en
+     )
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       program_id,
       title,
+      title_en || null,
       slug,
       excerpt,
+      excerpt_en || null,
       content,
+      content_en || null,
       cover_image,
       published_at,
       seo_title || null,
+      seo_title_en || null,
       seo_description || null,
+      seo_description_en || null,
     ]
   );
   return result.insertId;
@@ -160,30 +184,41 @@ async function updateNews(
   {
     program_id,
     title,
+    title_en,
     slug,
     excerpt,
+    excerpt_en,
     content,
+    content_en,
     cover_image,
     published_at,
     seo_title,
+    seo_title_en,
     seo_description,
+    seo_description_en,
   }
 ) {
   await query(
     `UPDATE news
-     SET program_id = ?, title = ?, slug = ?, excerpt = ?, content = ?, cover_image = ?,
-         published_at = ?, seo_title = ?, seo_description = ?
+     SET program_id = ?, title = ?, title_en = ?, slug = ?, excerpt = ?, excerpt_en = ?,
+         content = ?, content_en = ?, cover_image = ?, published_at = ?,
+         seo_title = ?, seo_title_en = ?, seo_description = ?, seo_description_en = ?
      WHERE id = ?`,
     [
       program_id,
       title,
+      title_en || null,
       slug,
       excerpt,
+      excerpt_en || null,
       content,
+      content_en || null,
       cover_image,
       published_at,
       seo_title || null,
+      seo_title_en || null,
       seo_description || null,
+      seo_description_en || null,
       id,
     ]
   );

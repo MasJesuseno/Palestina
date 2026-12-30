@@ -34,37 +34,66 @@ function safeJsonLd(data) {
     .replace(/\u2029/g, '\\u2029');
 }
 
+function getLangLocale(lang) {
+  return lang === 'en'
+    ? { ogLocale: 'en_US', ogAlternate: 'id_ID', inLanguage: 'en-US' }
+    : { ogLocale: 'id_ID', ogAlternate: 'en_US', inLanguage: 'id-ID' };
+}
+
 function buildMeta({
   title,
   description,
   canonicalPath = '/',
+  alternates = null,
+  lang = 'id',
   ogType = 'website',
-  ogImage = '/images/og-default.png',
+  ogImage = null,
   robots = 'index, follow',
   publishedTime = null,
   modifiedTime = null,
+  settings = null,
 } = {}) {
+  const { ogLocale, ogAlternate } = getLangLocale(lang);
+  const resolvedSiteName = settings
+    ? settings.site_brand_sub
+      ? `${settings.site_name} - ${settings.site_brand_sub}`
+      : settings.site_name
+    : env.siteName;
+  const resolvedOgImage = ogImage || (settings && settings.og_image_url) || '/images/og-default.png';
+  const defaultDesc =
+    (settings && settings.meta_description) ||
+    (lang === 'en'
+      ? 'Support Dompet Dhuafa Palestine Humanitarian Relief Program for food, medical aid, clean water, and shelter.'
+      : 'Salurkan donasi kemanusiaan Program Palestina Dompet Dhuafa untuk bantuan pangan, medis darurat, air bersih, dan shelter bagi warga Gaza dan Palestina.');
+
   const canonical = toAbsoluteUrl(canonicalPath);
-  const fullTitle = title ? `${title} | ${env.siteName}` : env.siteName;
-  const cleanDescription = String(
-    description ||
-      'Salurkan donasi kemanusiaan Program Palestina Dompet Dhuafa untuk bantuan pangan, medis darurat, air bersih, dan shelter bagi warga Gaza dan Palestina.'
-  ).slice(0, 320);
+  const fullTitle = title ? `${title} | ${resolvedSiteName}` : resolvedSiteName;
+  const cleanDescription = String(description || defaultDesc).slice(0, 320);
+
+  const hreflangs = alternates
+    ? [
+        { lang: 'id', href: toAbsoluteUrl(alternates.id) },
+        { lang: 'en', href: toAbsoluteUrl(alternates.en) },
+        { lang: 'x-default', href: toAbsoluteUrl(alternates.id) },
+      ]
+    : [];
 
   return {
     title: fullTitle,
-    rawTitle: title || env.siteName,
+    rawTitle: title || resolvedSiteName,
     description: cleanDescription,
     canonical,
+    hreflangs,
     robots,
     og: {
       title: fullTitle,
       description: cleanDescription,
       type: ogType,
       url: canonical,
-      image: toAbsoluteUrl(ogImage),
-      siteName: env.siteName,
-      locale: 'id_ID',
+      image: toAbsoluteUrl(resolvedOgImage),
+      siteName: resolvedSiteName,
+      locale: ogLocale,
+      localeAlternate: ogAlternate,
       publishedTime,
       modifiedTime,
     },
@@ -72,22 +101,30 @@ function buildMeta({
       card: 'summary_large_image',
       title: fullTitle,
       description: cleanDescription,
-      image: toAbsoluteUrl(ogImage),
+      image: toAbsoluteUrl(resolvedOgImage),
     },
   };
 }
 
-function buildOrganizationJsonLd() {
+function buildOrganizationJsonLd(settings = null) {
+  const orgName = (settings && settings.site_brand_sub) || 'Dompet Dhuafa';
+  const fullSiteName = settings
+    ? settings.site_brand_sub
+      ? `${settings.site_name} - ${settings.site_brand_sub}`
+      : settings.site_name
+    : env.siteName;
+  const logoPath = (settings && settings.logo_url) || '/images/logo-dd-palestina.svg';
+
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': `${env.siteUrl}/#organization`,
-    name: 'Dompet Dhuafa',
-    alternateName: 'Program Palestina - Dompet Dhuafa',
+    name: orgName,
+    alternateName: fullSiteName,
     url: env.siteUrl,
     logo: {
       '@type': 'ImageObject',
-      url: toAbsoluteUrl('/images/logo-dd-palestina.svg'),
+      url: toAbsoluteUrl(logoPath),
     },
     sameAs: [
       'https://digital.dompetdhuafa.org',
@@ -96,14 +133,22 @@ function buildOrganizationJsonLd() {
   };
 }
 
-function buildWebsiteJsonLd() {
+function buildWebsiteJsonLd(settings = null, lang = 'id') {
+  const { inLanguage } = getLangLocale(lang);
+  const fullSiteName = settings
+    ? settings.site_brand_sub
+      ? `${settings.site_name} - ${settings.site_brand_sub}`
+      : settings.site_name
+    : env.siteName;
+
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': `${env.siteUrl}/#website`,
-    name: env.siteName,
-    url: env.siteUrl,
-    inLanguage: 'id-ID',
+    name: fullSiteName,
+    description: (settings && settings.site_tagline) || undefined,
+    url: lang === 'en' ? `${env.siteUrl}/en` : env.siteUrl,
+    inLanguage,
     publisher: {
       '@id': `${env.siteUrl}/#organization`,
     },
@@ -123,11 +168,15 @@ function buildBreadcrumbJsonLd(items) {
   };
 }
 
-function buildNewsArticleJsonLd(article) {
-  const url = toAbsoluteUrl(`/berita/${article.slug}`);
+function buildNewsArticleJsonLd(article, settings = null, lang = 'id') {
+  const { inLanguage } = getLangLocale(lang);
+  const articlePath = lang === 'en' ? `/en/news/${article.slug}` : `/berita/${article.slug}`;
+  const url = toAbsoluteUrl(articlePath);
   const publishedIso = article.published_at
     ? new Date(article.published_at).toISOString()
     : new Date().toISOString();
+  const orgName = (settings && settings.site_brand_sub) || 'Dompet Dhuafa';
+  const logoPath = (settings && settings.logo_url) || '/images/logo-dd-palestina.svg';
 
   return {
     '@context': 'https://schema.org',
@@ -141,55 +190,64 @@ function buildNewsArticleJsonLd(article) {
     image: [toAbsoluteUrl(article.cover_image)],
     datePublished: publishedIso,
     dateModified: publishedIso,
-    inLanguage: 'id-ID',
-    articleSection: article.program_category || 'Kemanusiaan Palestina',
+    inLanguage,
+    articleSection:
+      article.program_category || (lang === 'en' ? 'Palestine Humanitarian Relief' : 'Kemanusiaan Palestina'),
     author: {
       '@type': 'Organization',
-      name: 'Tim Kemanusiaan Dompet Dhuafa',
+      name: lang === 'en' ? `${orgName} Humanitarian Team` : `Tim Kemanusiaan ${orgName}`,
       url: env.siteUrl,
     },
     publisher: {
       '@type': 'Organization',
-      name: 'Dompet Dhuafa',
+      name: orgName,
       logo: {
         '@type': 'ImageObject',
-        url: toAbsoluteUrl('/images/logo-dd-palestina.svg'),
+        url: toAbsoluteUrl(logoPath),
       },
     },
   };
 }
 
-function buildVideoObjectJsonLd(video) {
+function buildVideoObjectJsonLd(video, settings = null, lang = 'id') {
+  const { inLanguage } = getLangLocale(lang);
   const uploadDate = video.created_at
     ? new Date(video.created_at).toISOString()
     : new Date().toISOString();
+  const orgName = (settings && settings.site_brand_sub) || 'Dompet Dhuafa';
+  const logoPath = (settings && settings.logo_url) || '/images/logo-dd-palestina.svg';
 
   return {
     '@context': 'https://schema.org',
     '@type': 'VideoObject',
     name: video.title,
-    description: `Dokumentasi video ${video.title} - ${video.program_title || 'Program Palestina Dompet Dhuafa'}.`,
+    description:
+      lang === 'en'
+        ? `Documentary video: ${video.title} - ${video.program_title || 'Dompet Dhuafa Palestine Relief Program'}.`
+        : `Dokumentasi video ${video.title} - ${video.program_title || 'Program Palestina Dompet Dhuafa'}.`,
     thumbnailUrl: [toAbsoluteUrl(video.thumbnail_url)],
     uploadDate,
     duration: formatIsoDuration(video.duration_sec),
     embedUrl: video.video_embed_url,
     contentUrl: video.video_embed_url,
-    inLanguage: 'id-ID',
+    inLanguage,
     publisher: {
       '@type': 'Organization',
-      name: 'Dompet Dhuafa',
+      name: orgName,
       logo: {
         '@type': 'ImageObject',
-        url: toAbsoluteUrl('/images/logo-dd-palestina.svg'),
+        url: toAbsoluteUrl(logoPath),
       },
     },
   };
 }
 
-function buildFaqJsonLd(faqs) {
+function buildFaqJsonLd(faqs, lang = 'id') {
+  const { inLanguage } = getLangLocale(lang);
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    inLanguage,
     mainEntity: faqs.map((faq) => ({
       '@type': 'Question',
       name: faq.question,

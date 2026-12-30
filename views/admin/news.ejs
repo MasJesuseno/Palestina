@@ -31,7 +31,8 @@
           <td><%= item.program_title %></td>
           <td><%= formatDateId(item.published_at) %></td>
           <td class="actions-cell">
-            <a href="/berita/<%= encodeURIComponent(item.slug) %>" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline">Lihat</a>
+            <a href="/berita/<%= encodeURIComponent(item.slug) %>" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline">ID</a>
+            <a href="/en/news/<%= encodeURIComponent(item.slug) %>" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline">EN</a>
             <a href="/admin/news/<%= item.id %>/edit" class="btn-admin btn-admin-outline">Edit</a>
             <form method="POST" action="/admin/news/<%= item.id %>/delete" data-confirm="Hapus berita ini?">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">

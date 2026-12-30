@@ -243,6 +243,35 @@ a:hover {
   border-bottom-color: var(--dd-green);
 }
 
+/* Language Switcher (ID | EN) */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px;
+  background: var(--bg-tinted);
+}
+
+.lang-btn {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.lang-btn:hover {
+  color: var(--dd-green);
+}
+
+.lang-btn.is-active {
+  background: var(--dd-green);
+  color: #ffffff;
+}
+
 .nav-toggle {
   display: none;
   flex-direction: column;

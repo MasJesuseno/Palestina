@@ -27,6 +27,8 @@ const programRepo = require('../repositories/programRepo');
 const newsRepo = require('../repositories/newsRepo');
 const photoRepo = require('../repositories/photoRepo');
 const videoRepo = require('../repositories/videoRepo');
+const settingsRepo = require('../repositories/settingsRepo');
+const faqRepo = require('../repositories/faqRepo');
 
 const router = express.Router();
 
@@ -114,18 +116,19 @@ router.use(adminMutationLimiter);
 // Dashboard
 router.get('/', async (req, res, next) => {
   try {
-    const [programCount, newsCount, photoCount, videoCount, latestNews] = await Promise.all([
+    const [programCount, newsCount, photoCount, videoCount, faqCount, latestNews] = await Promise.all([
       programRepo.countPrograms(),
       newsRepo.countNews(),
       photoRepo.countPhotos(),
       videoRepo.countVideos(),
+      faqRepo.countFaqs(),
       newsRepo.getLatestNews(5),
     ]);
 
     res.render('admin/dashboard', {
       title: 'Dashboard Admin',
       activeMenu: 'dashboard',
-      stats: { programCount, newsCount, photoCount, videoCount },
+      stats: { programCount, newsCount, photoCount, videoCount, faqCount },
       latestNews,
       flash: req.query.msg || null,
       flashError: req.query.err || null,
@@ -160,9 +163,12 @@ router.get('/programs/new', (req, res) => {
     mode: 'create',
     program: {
       title: '',
+      title_en: '',
       slug: '',
       summary: '',
+      summary_en: '',
       category: 'Pangan & Nutrisi',
+      category_en: 'Food & Nutrition',
       donate_url: `${env.donationBaseUrl}/donasi/palestina`,
       is_featured: 1,
     },
@@ -173,9 +179,12 @@ router.get('/programs/new', (req, res) => {
 router.post('/programs', verifyCsrfToken, async (req, res, next) => {
   try {
     const title = String(req.body.title || '').trim();
+    const title_en = String(req.body.title_en || '').trim() || null;
     const slug = slugify(req.body.slug || title);
     const summary = String(req.body.summary || '').trim();
+    const summary_en = String(req.body.summary_en || '').trim() || null;
     const category = String(req.body.category || '').trim() || 'Kemanusiaan';
+    const category_en = String(req.body.category_en || '').trim() || null;
     const donate_url = buildDonationUrl(req.body.donate_url).split('?')[0];
     const is_featured = req.body.is_featured === '1' || req.body.is_featured === 'on';
 
@@ -184,16 +193,29 @@ router.post('/programs', verifyCsrfToken, async (req, res, next) => {
         title: 'Tambah Program',
         activeMenu: 'programs',
         mode: 'create',
-        program: { title, slug, summary, category, donate_url, is_featured: is_featured ? 1 : 0 },
-        error: 'Judul, slug, dan ringkasan program wajib diisi.',
+        program: {
+          title,
+          title_en,
+          slug,
+          summary,
+          summary_en,
+          category,
+          category_en,
+          donate_url,
+          is_featured: is_featured ? 1 : 0,
+        },
+        error: 'Judul (ID), slug, dan ringkasan program (ID) wajib diisi.',
       });
     }
 
     await programRepo.createProgram({
       title,
+      title_en,
       slug,
       summary,
+      summary_en,
       category,
+      category_en,
       donate_url,
       is_featured,
     });
@@ -236,9 +258,12 @@ router.post('/programs/:id', verifyCsrfToken, async (req, res, next) => {
   const id = Number.parseInt(req.params.id, 10);
   try {
     const title = String(req.body.title || '').trim();
+    const title_en = String(req.body.title_en || '').trim() || null;
     const slug = slugify(req.body.slug || title);
     const summary = String(req.body.summary || '').trim();
+    const summary_en = String(req.body.summary_en || '').trim() || null;
     const category = String(req.body.category || '').trim() || 'Kemanusiaan';
+    const category_en = String(req.body.category_en || '').trim() || null;
     const donate_url = buildDonationUrl(req.body.donate_url).split('?')[0];
     const is_featured = req.body.is_featured === '1' || req.body.is_featured === 'on';
 
@@ -247,16 +272,30 @@ router.post('/programs/:id', verifyCsrfToken, async (req, res, next) => {
         title: 'Edit Program',
         activeMenu: 'programs',
         mode: 'edit',
-        program: { id, title, slug, summary, category, donate_url, is_featured: is_featured ? 1 : 0 },
-        error: 'Judul, slug, dan ringkasan program wajib diisi.',
+        program: {
+          id,
+          title,
+          title_en,
+          slug,
+          summary,
+          summary_en,
+          category,
+          category_en,
+          donate_url,
+          is_featured: is_featured ? 1 : 0,
+        },
+        error: 'Judul (ID), slug, dan ringkasan program (ID) wajib diisi.',
       });
     }
 
     await programRepo.updateProgram(id, {
       title,
+      title_en,
       slug,
       summary,
+      summary_en,
       category,
+      category_en,
       donate_url,
       is_featured,
     });
@@ -320,13 +359,18 @@ router.get('/news/new', async (req, res, next) => {
       article: {
         program_id: programs[0]?.id || '',
         title: '',
+        title_en: '',
         slug: '',
         excerpt: '',
+        excerpt_en: '',
         content: '<p></p>',
+        content_en: '',
         cover_image: '/images/news-dapur-umum.webp',
         published_at_input: formatDateTimeInput(new Date()),
         seo_title: '',
+        seo_title_en: '',
         seo_description: '',
+        seo_description_en: '',
       },
       error: null,
     });
@@ -340,13 +384,19 @@ router.post('/news', verifyCsrfToken, async (req, res, next) => {
     const programs = await programRepo.getAllPrograms();
     const program_id = Number.parseInt(req.body.program_id, 10);
     const title = String(req.body.title || '').trim();
+    const title_en = String(req.body.title_en || '').trim() || null;
     const slug = slugify(req.body.slug || title);
     const excerpt = String(req.body.excerpt || '').trim();
+    const excerpt_en = String(req.body.excerpt_en || '').trim() || null;
     const content = sanitizeArticleHtml(req.body.content);
+    const content_en_raw = String(req.body.content_en || '').trim();
+    const content_en = content_en_raw ? sanitizeArticleHtml(content_en_raw) : null;
     const cover_image = sanitizeImageUrl(req.body.cover_image, '/images/news-dapur-umum.webp');
     const published_at = formatMysqlDatetime(req.body.published_at);
     const seo_title = String(req.body.seo_title || '').trim() || null;
+    const seo_title_en = String(req.body.seo_title_en || '').trim() || null;
     const seo_description = String(req.body.seo_description || '').trim() || null;
+    const seo_description_en = String(req.body.seo_description_en || '').trim() || null;
 
     if (!program_id || !title || !slug || !excerpt || !content) {
       return res.status(400).render('admin/news-form', {
@@ -359,20 +409,25 @@ router.post('/news', verifyCsrfToken, async (req, res, next) => {
           slug,
           published_at_input: req.body.published_at || formatDateTimeInput(new Date()),
         },
-        error: 'Program, judul, slug, ringkasan (excerpt), dan konten berita wajib diisi.',
+        error: 'Program, judul (ID), slug, ringkasan (ID), dan konten berita (ID) wajib diisi.',
       });
     }
 
     await newsRepo.createNews({
       program_id,
       title,
+      title_en,
       slug,
       excerpt,
+      excerpt_en,
       content,
+      content_en,
       cover_image,
       published_at,
       seo_title,
+      seo_title_en,
       seo_description,
+      seo_description_en,
     });
 
     return res.redirect('/admin/news?msg=Berita+berhasil+ditambahkan');
@@ -427,13 +482,19 @@ router.post('/news/:id', verifyCsrfToken, async (req, res, next) => {
     const programs = await programRepo.getAllPrograms();
     const program_id = Number.parseInt(req.body.program_id, 10);
     const title = String(req.body.title || '').trim();
+    const title_en = String(req.body.title_en || '').trim() || null;
     const slug = slugify(req.body.slug || title);
     const excerpt = String(req.body.excerpt || '').trim();
+    const excerpt_en = String(req.body.excerpt_en || '').trim() || null;
     const content = sanitizeArticleHtml(req.body.content);
+    const content_en_raw = String(req.body.content_en || '').trim();
+    const content_en = content_en_raw ? sanitizeArticleHtml(content_en_raw) : null;
     const cover_image = sanitizeImageUrl(req.body.cover_image, '/images/news-dapur-umum.webp');
     const published_at = formatMysqlDatetime(req.body.published_at);
     const seo_title = String(req.body.seo_title || '').trim() || null;
+    const seo_title_en = String(req.body.seo_title_en || '').trim() || null;
     const seo_description = String(req.body.seo_description || '').trim() || null;
+    const seo_description_en = String(req.body.seo_description_en || '').trim() || null;
 
     if (!program_id || !title || !slug || !excerpt || !content) {
       return res.status(400).render('admin/news-form', {
@@ -447,20 +508,25 @@ router.post('/news/:id', verifyCsrfToken, async (req, res, next) => {
           slug,
           published_at_input: req.body.published_at || formatDateTimeInput(new Date()),
         },
-        error: 'Program, judul, slug, ringkasan, dan konten berita wajib diisi.',
+        error: 'Program, judul (ID), slug, ringkasan (ID), dan konten berita (ID) wajib diisi.',
       });
     }
 
     await newsRepo.updateNews(id, {
       program_id,
       title,
+      title_en,
       slug,
       excerpt,
+      excerpt_en,
       content,
+      content_en,
       cover_image,
       published_at,
       seo_title,
+      seo_title_en,
       seo_description,
+      seo_description_en,
     });
 
     return res.redirect('/admin/news?msg=Berita+berhasil+diperbarui');
@@ -523,9 +589,12 @@ router.get('/photos/new', async (req, res, next) => {
       photo: {
         program_id: programs[0]?.id || '',
         title: '',
+        title_en: '',
         alt_text: '',
+        alt_text_en: '',
         image_url: '/images/photo-dapur-umum.webp',
         caption: '',
+        caption_en: '',
         donate_url: `${env.donationBaseUrl}/donasi/palestina`,
         sort_order: 1,
       },
@@ -541,9 +610,12 @@ router.post('/photos', verifyCsrfToken, async (req, res, next) => {
     const programs = await programRepo.getAllPrograms();
     const program_id = Number.parseInt(req.body.program_id, 10);
     const title = String(req.body.title || '').trim();
+    const title_en = String(req.body.title_en || '').trim() || null;
     const alt_text = String(req.body.alt_text || '').trim();
+    const alt_text_en = String(req.body.alt_text_en || '').trim() || null;
     const image_url = sanitizeImageUrl(req.body.image_url, '/images/photo-dapur-umum.webp');
     const caption = String(req.body.caption || '').trim();
+    const caption_en = String(req.body.caption_en || '').trim() || null;
     const donate_url = buildDonationUrl(req.body.donate_url).split('?')[0];
     const sort_order = Number.parseInt(req.body.sort_order, 10) || 0;
 
@@ -554,16 +626,19 @@ router.post('/photos', verifyCsrfToken, async (req, res, next) => {
         mode: 'create',
         programs,
         photo: req.body,
-        error: 'Program, judul foto, alt text deskriptif, dan URL gambar wajib diisi.',
+        error: 'Program, judul foto (ID), alt text (ID), dan URL gambar wajib diisi.',
       });
     }
 
     await photoRepo.createPhoto({
       program_id,
       title,
+      title_en,
       alt_text,
+      alt_text_en,
       image_url,
       caption,
+      caption_en,
       donate_url,
       sort_order,
     });
@@ -603,9 +678,12 @@ router.post('/photos/:id', verifyCsrfToken, async (req, res, next) => {
     const programs = await programRepo.getAllPrograms();
     const program_id = Number.parseInt(req.body.program_id, 10);
     const title = String(req.body.title || '').trim();
+    const title_en = String(req.body.title_en || '').trim() || null;
     const alt_text = String(req.body.alt_text || '').trim();
+    const alt_text_en = String(req.body.alt_text_en || '').trim() || null;
     const image_url = sanitizeImageUrl(req.body.image_url, '/images/photo-dapur-umum.webp');
     const caption = String(req.body.caption || '').trim();
+    const caption_en = String(req.body.caption_en || '').trim() || null;
     const donate_url = buildDonationUrl(req.body.donate_url).split('?')[0];
     const sort_order = Number.parseInt(req.body.sort_order, 10) || 0;
 
@@ -616,16 +694,19 @@ router.post('/photos/:id', verifyCsrfToken, async (req, res, next) => {
         mode: 'edit',
         programs,
         photo: { ...req.body, id },
-        error: 'Program, judul foto, alt text, dan URL gambar wajib diisi.',
+        error: 'Program, judul foto (ID), alt text (ID), dan URL gambar wajib diisi.',
       });
     }
 
     await photoRepo.updatePhoto(id, {
       program_id,
       title,
+      title_en,
       alt_text,
+      alt_text_en,
       image_url,
       caption,
+      caption_en,
       donate_url,
       sort_order,
     });
@@ -675,6 +756,7 @@ router.get('/videos/new', async (req, res, next) => {
       video: {
         program_id: programs[0]?.id || '',
         title: '',
+        title_en: '',
         thumbnail_url: '/images/video-dapur-umum.webp',
         video_embed_url: 'https://www.youtube-nocookie.com/embed/',
         duration_sec: 120,
@@ -693,6 +775,7 @@ router.post('/videos', verifyCsrfToken, async (req, res, next) => {
     const programs = await programRepo.getAllPrograms();
     const program_id = Number.parseInt(req.body.program_id, 10);
     const title = String(req.body.title || '').trim();
+    const title_en = String(req.body.title_en || '').trim() || null;
     const thumbnail_url = sanitizeImageUrl(req.body.thumbnail_url, '/images/video-dapur-umum.webp');
     const video_embed_url = normalizeVideoEmbedUrl(req.body.video_embed_url);
     const duration_sec = Math.max(0, Number.parseInt(req.body.duration_sec, 10) || 0);
@@ -707,13 +790,14 @@ router.post('/videos', verifyCsrfToken, async (req, res, next) => {
         programs,
         video: req.body,
         error:
-          'Program, judul video, dan URL embed video YouTube/Vimeo yang valid (HTTPS) wajib diisi.',
+          'Program, judul video (ID), dan URL embed video YouTube/Vimeo yang valid (HTTPS) wajib diisi.',
       });
     }
 
     await videoRepo.createVideo({
       program_id,
       title,
+      title_en,
       thumbnail_url,
       video_embed_url,
       duration_sec,
@@ -756,6 +840,7 @@ router.post('/videos/:id', verifyCsrfToken, async (req, res, next) => {
     const programs = await programRepo.getAllPrograms();
     const program_id = Number.parseInt(req.body.program_id, 10);
     const title = String(req.body.title || '').trim();
+    const title_en = String(req.body.title_en || '').trim() || null;
     const thumbnail_url = sanitizeImageUrl(req.body.thumbnail_url, '/images/video-dapur-umum.webp');
     const video_embed_url = normalizeVideoEmbedUrl(req.body.video_embed_url);
     const duration_sec = Math.max(0, Number.parseInt(req.body.duration_sec, 10) || 0);
@@ -769,13 +854,14 @@ router.post('/videos/:id', verifyCsrfToken, async (req, res, next) => {
         mode: 'edit',
         programs,
         video: { ...req.body, id },
-        error: 'Program, judul video, dan URL embed YouTube/Vimeo HTTPS yang valid wajib diisi.',
+        error: 'Program, judul video (ID), dan URL embed YouTube/Vimeo HTTPS yang valid wajib diisi.',
       });
     }
 
     await videoRepo.updateVideo(id, {
       program_id,
       title,
+      title_en,
       thumbnail_url,
       video_embed_url,
       duration_sec,
@@ -794,6 +880,159 @@ router.post('/videos/:id/delete', verifyCsrfToken, async (req, res, next) => {
     const id = Number.parseInt(req.params.id, 10);
     await videoRepo.deleteVideo(id);
     return res.redirect('/admin/videos?msg=Video+berhasil+dihapus');
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// ===========================================================================
+// PENGATURAN UMUM & TAMPILAN WEB (/admin/settings)
+// ===========================================================================
+router.get('/settings', async (req, res, next) => {
+  try {
+    const currentSettings = await settingsRepo.getSettings({ forceRefresh: true });
+    res.render('admin/settings', {
+      title: 'Pengaturan Umum Web',
+      activeMenu: 'settings',
+      formSettings: currentSettings,
+      flash: req.query.msg || null,
+      flashError: req.query.err || null,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/settings', verifyCsrfToken, async (req, res, next) => {
+  try {
+    await settingsRepo.updateSettings(req.body);
+    return res.redirect('/admin/settings?msg=Pengaturan+umum+web+berhasil+disimpan');
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/settings/reset', verifyCsrfToken, async (req, res, next) => {
+  try {
+    await settingsRepo.resetSettings();
+    return res.redirect('/admin/settings?msg=Pengaturan+web+berhasil+dikembalikan+ke+default');
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// ===========================================================================
+// CRUD: FAQS (Pertanyaan yang Sering Diajukan)
+// ===========================================================================
+router.get('/faqs', async (req, res, next) => {
+  try {
+    const faqs = await faqRepo.getAllFaqsForAdmin();
+    res.render('admin/faqs', {
+      title: 'Kelola FAQ',
+      activeMenu: 'faqs',
+      faqs,
+      flash: req.query.msg || null,
+      flashError: req.query.err || null,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/faqs/new', (req, res) => {
+  res.render('admin/faq-form', {
+    title: 'Tambah FAQ',
+    activeMenu: 'faqs',
+    mode: 'create',
+    faq: {
+      question: '',
+      question_en: '',
+      answer: '',
+      answer_en: '',
+      sort_order: 1,
+      is_active: 1,
+    },
+    error: null,
+  });
+});
+
+router.post('/faqs', verifyCsrfToken, async (req, res, next) => {
+  try {
+    const question = String(req.body.question || '').trim().slice(0, 255);
+    const question_en = String(req.body.question_en || '').trim().slice(0, 255) || null;
+    const answer = String(req.body.answer || '').trim();
+    const answer_en = String(req.body.answer_en || '').trim() || null;
+    const sort_order = Number.parseInt(req.body.sort_order, 10) || 0;
+    const is_active = req.body.is_active === '1' || req.body.is_active === 'on';
+
+    if (!question || !answer) {
+      return res.status(400).render('admin/faq-form', {
+        title: 'Tambah FAQ',
+        activeMenu: 'faqs',
+        mode: 'create',
+        faq: { question, question_en, answer, answer_en, sort_order, is_active: is_active ? 1 : 0 },
+        error: 'Pertanyaan (ID) dan jawaban FAQ (ID) wajib diisi.',
+      });
+    }
+
+    await faqRepo.createFaq({ question, question_en, answer, answer_en, sort_order, is_active });
+    return res.redirect('/admin/faqs?msg=FAQ+berhasil+ditambahkan');
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/faqs/:id/edit', async (req, res, next) => {
+  try {
+    const id = Number.parseInt(req.params.id, 10);
+    const faq = await faqRepo.getFaqById(id);
+    if (!faq) {
+      return res.redirect('/admin/faqs?err=FAQ+tidak+ditemukan');
+    }
+    return res.render('admin/faq-form', {
+      title: 'Edit FAQ',
+      activeMenu: 'faqs',
+      mode: 'edit',
+      faq,
+      error: null,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/faqs/:id', verifyCsrfToken, async (req, res, next) => {
+  const id = Number.parseInt(req.params.id, 10);
+  try {
+    const question = String(req.body.question || '').trim().slice(0, 255);
+    const question_en = String(req.body.question_en || '').trim().slice(0, 255) || null;
+    const answer = String(req.body.answer || '').trim();
+    const answer_en = String(req.body.answer_en || '').trim() || null;
+    const sort_order = Number.parseInt(req.body.sort_order, 10) || 0;
+    const is_active = req.body.is_active === '1' || req.body.is_active === 'on';
+
+    if (!question || !answer) {
+      return res.status(400).render('admin/faq-form', {
+        title: 'Edit FAQ',
+        activeMenu: 'faqs',
+        mode: 'edit',
+        faq: { id, question, question_en, answer, answer_en, sort_order, is_active: is_active ? 1 : 0 },
+        error: 'Pertanyaan (ID) dan jawaban FAQ (ID) wajib diisi.',
+      });
+    }
+
+    await faqRepo.updateFaq(id, { question, question_en, answer, answer_en, sort_order, is_active });
+    return res.redirect('/admin/faqs?msg=FAQ+berhasil+diperbarui');
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/faqs/:id/delete', verifyCsrfToken, async (req, res, next) => {
+  try {
+    const id = Number.parseInt(req.params.id, 10);
+    await faqRepo.deleteFaq(id);
+    return res.redirect('/admin/faqs?msg=FAQ+berhasil+dihapus');
   } catch (err) {
     return next(err);
   }

@@ -3,7 +3,7 @@
 <div class="page-head">
   <div>
     <h1><%= mode === 'edit' ? 'Edit Berita' : 'Tambah Berita Baru' %></h1>
-    <p>Gunakan tag HTML dasar (<code>&lt;p&gt;</code>, <code>&lt;h2&gt;</code>, <code>&lt;strong&gt;</code>) untuk isi artikel.</p>
+    <p>Isi versi Bahasa Indonesia (ID) dan English (EN). Tag HTML dasar (<code>&lt;p&gt;</code>, <code>&lt;h2&gt;</code>, <code>&lt;strong&gt;</code>) didukung.</p>
   </div>
   <a href="/admin/news" class="btn-admin btn-admin-outline">&larr; Kembali</a>
 </div>
@@ -33,38 +33,67 @@
 
     <div class="form-row">
       <div class="form-group">
-        <label for="title">Judul Berita *</label>
-        <input type="text" id="title" name="title" value="<%= article.title || '' %>" required maxlength="220">
-      </div>
-      <div class="form-group">
-        <label for="slug">Slug URL (otomatis jika dikosongkan)</label>
+        <label for="slug">Slug URL (dipakai untuk /berita/:slug &amp; /en/news/:slug)</label>
         <input type="text" id="slug" name="slug" value="<%= article.slug || '' %>" maxlength="180">
       </div>
-    </div>
-
-    <div class="form-group">
-      <label for="cover_image">URL Cover Image (WebP/JPG lokal atau HTTPS) *</label>
-      <input type="text" id="cover_image" name="cover_image" value="<%= article.cover_image || '/images/news-dapur-umum.webp' %>" required maxlength="500">
-    </div>
-
-    <div class="form-group">
-      <label for="excerpt">Ringkasan (Excerpt) *</label>
-      <textarea id="excerpt" name="excerpt" rows="3" required maxlength="420"><%= article.excerpt || '' %></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="content">Konten Artikel Lengkap (HTML) *</label>
-      <textarea id="content" name="content" rows="10" required><%= article.content || '' %></textarea>
+      <div class="form-group">
+        <label for="cover_image">URL Cover Image (WebP/PNG lokal atau HTTPS) *</label>
+        <input type="text" id="cover_image" name="cover_image" value="<%= article.cover_image || '/images/news-dapur-umum.webp' %>" required maxlength="500">
+      </div>
     </div>
 
     <div class="form-row">
       <div class="form-group">
-        <label for="seo_title">SEO Title (Opsional, maks 60-70 karakter)</label>
+        <label for="title">Judul Berita (ID) *</label>
+        <input type="text" id="title" name="title" value="<%= article.title || '' %>" required maxlength="220">
+      </div>
+      <div class="form-group">
+        <label for="title_en">News Headline (EN)</label>
+        <input type="text" id="title_en" name="title_en" value="<%= article.title_en || '' %>" maxlength="220" placeholder="English article headline">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="excerpt">Ringkasan / Excerpt (ID) *</label>
+        <textarea id="excerpt" name="excerpt" rows="3" required maxlength="420"><%= article.excerpt || '' %></textarea>
+      </div>
+      <div class="form-group">
+        <label for="excerpt_en">Excerpt (EN)</label>
+        <textarea id="excerpt_en" name="excerpt_en" rows="3" maxlength="420" placeholder="English short summary..."><%= article.excerpt_en || '' %></textarea>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="content">Konten Artikel Lengkap (ID, HTML) *</label>
+        <textarea id="content" name="content" rows="10" required><%= article.content || '' %></textarea>
+      </div>
+      <div class="form-group">
+        <label for="content_en">Full Article Content (EN, HTML)</label>
+        <textarea id="content_en" name="content_en" rows="10" placeholder="<p>English article body...</p>"><%= article.content_en || '' %></textarea>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="seo_title">SEO Title (ID)</label>
         <input type="text" id="seo_title" name="seo_title" value="<%= article.seo_title || '' %>" maxlength="160">
       </div>
       <div class="form-group">
-        <label for="seo_description">SEO Meta Description (Opsional, maks 155-160 karakter)</label>
+        <label for="seo_title_en">SEO Title (EN)</label>
+        <input type="text" id="seo_title_en" name="seo_title_en" value="<%= article.seo_title_en || '' %>" maxlength="160">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="seo_description">SEO Meta Description (ID)</label>
         <input type="text" id="seo_description" name="seo_description" value="<%= article.seo_description || '' %>" maxlength="320">
+      </div>
+      <div class="form-group">
+        <label for="seo_description_en">SEO Meta Description (EN)</label>
+        <input type="text" id="seo_description_en" name="seo_description_en" value="<%= article.seo_description_en || '' %>" maxlength="320">
       </div>
     </div>
 

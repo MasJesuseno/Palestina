@@ -3,8 +3,9 @@
 <div class="page-head">
   <div>
     <h1>Dashboard Kampanye</h1>
-    <p>Ringkasan konten Program Palestina - Dompet Dhuafa.</p>
+    <p>Ringkasan konten dan tampilan <%= siteName %>.</p>
   </div>
+  <a href="/admin/settings" class="btn-admin btn-admin-primary">Pengaturan Umum Web</a>
 </div>
 
 <div class="stats-grid">
@@ -27,6 +28,11 @@
     <span class="stat-label">Galeri Video</span>
     <strong class="stat-val"><%= stats.videoCount %></strong>
     <a href="/admin/videos">Kelola Video &rarr;</a>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Daftar FAQ</span>
+    <strong class="stat-val"><%= stats.faqCount %></strong>
+    <a href="/admin/faqs">Kelola FAQ &rarr;</a>
   </div>
 </div>
 
