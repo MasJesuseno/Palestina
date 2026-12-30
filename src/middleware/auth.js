@@ -25,7 +25,7 @@ function setAdminAuthCookie(res, token) {
   res.cookie(ADMIN_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: env.isProd,
+    secure: env.cookieSecure,
     path: '/',
     maxAge: 8 * 60 * 60 * 1000,
   });
@@ -35,7 +35,7 @@ function clearAdminAuthCookie(res) {
   res.clearCookie(ADMIN_COOKIE_NAME, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: env.isProd,
+    secure: env.cookieSecure,
     path: '/',
   });
 }

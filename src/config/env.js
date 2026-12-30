@@ -8,17 +8,27 @@ function stripTrailingSlash(url) {
 }
 
 const nodeEnv = process.env.NODE_ENV || 'development';
+const siteUrl = stripTrailingSlash(process.env.SITE_URL || 'http://localhost:3000');
+const isHttpsSite = siteUrl.startsWith('https://');
 
 const env = {
   nodeEnv,
   isProd: nodeEnv === 'production',
   port: Number.parseInt(process.env.PORT || '3000', 10) || 3000,
-  siteUrl: stripTrailingSlash(process.env.SITE_URL || 'http://localhost:3000'),
+  siteUrl,
   siteName: process.env.SITE_NAME || 'Program Palestina - Dompet Dhuafa',
   donationBaseUrl: stripTrailingSlash(
     process.env.DONATION_BASE_URL || 'https://digital.dompetdhuafa.org'
   ),
   trustProxy: process.env.TRUST_PROXY === 'true' || process.env.TRUST_PROXY === '1',
+  cookieSecure:
+    process.env.COOKIE_SECURE !== undefined
+      ? process.env.COOKIE_SECURE === 'true'
+      : isHttpsSite,
+  cspUpgradeInsecure:
+    process.env.CSP_UPGRADE_INSECURE !== undefined
+      ? process.env.CSP_UPGRADE_INSECURE === 'true'
+      : isHttpsSite,
 
   db: {
     host: process.env.DB_HOST || '127.0.0.1',

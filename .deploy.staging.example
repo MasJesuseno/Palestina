@@ -1,0 +1,11 @@
+# Konfigurasi Server Staging (salin ke .deploy.staging.env dan isi kredensial)
+STAGING_HOST=10.10.21.194
+STAGING_PORT=22
+STAGING_USER=root
+STAGING_PASS=
+STAGING_HOSTKEY=SHA256:fJgorp4AWDJIq63AqMzXCBKZPb9B0rUEiE0IRCJYnBk
+STAGING_APP_DIR=/var/www/palestina
+STAGING_PM2_NAME=dd-palestina-staging
+STAGING_GIT_REPO=https://github.com/MasJesuseno/Palestina.git
+STAGING_BRANCH=main
+STAGING_URL=http://10.10.21.194

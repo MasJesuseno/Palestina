@@ -12,7 +12,8 @@
     "db:init": "node scripts/db-init.js",
     "db:seed": "node scripts/db-init.js --seed",
     "assets:generate": "node scripts/generate-assets.js",
-    "test:smoke": "node scripts/verify-smoke.js"
+    "test:smoke": "node scripts/verify-smoke.js",
+    "deploy:staging": "node scripts/deploy-staging.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

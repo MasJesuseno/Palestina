@@ -40,7 +40,7 @@ function ensureCsrfToken(req, res, next) {
     res.cookie(CSRF_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: 'lax',
-      secure: env.isProd,
+      secure: env.cookieSecure,
       path: '/',
       maxAge: 12 * 60 * 60 * 1000,
     });

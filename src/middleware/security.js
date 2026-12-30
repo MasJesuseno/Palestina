@@ -23,7 +23,7 @@ function createSecurityMiddleware() {
     frameAncestors: ["'self'"],
   };
 
-  if (env.isProd) {
+  if (env.cspUpgradeInsecure) {
     directives.upgradeInsecureRequests = [];
   } else {
     directives.upgradeInsecureRequests = null;
