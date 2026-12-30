@@ -1,0 +1,247 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main id="main-content">
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <span class="hero-kicker">Aksi Kemanusiaan Dompet Dhuafa</span>
+        <h1>Bersama Indonesia, Kuatkan Harapan untuk Palestina</h1>
+        <p class="hero-lead">
+          Setiap hari, ribuan keluarga di Gaza dan Palestina bertahan di tengah keterbatasan pangan,
+          air bersih, obat-obatan, dan tempat bernaung. Salurkan kepedulian Anda secara aman dan
+          transparan melalui kanal donasi resmi Dompet Dhuafa.
+        </p>
+        <div class="hero-actions">
+          <a
+            href="<%= heroDonateUrl %>"
+            class="btn btn-accent btn-lg"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Donasi Palestina Sekarang &rarr;
+          </a>
+          <a href="#program" class="btn btn-outline-light btn-lg">
+            Lihat Program Bantuan
+          </a>
+        </div>
+
+        <dl class="hero-stats" aria-label="Ringkasan pilar bantuan kemanusiaan">
+          <div class="stat-item">
+            <dt>Pilar Utama</dt>
+            <dd><%= allPrograms.length %> Program Aktif</dd>
+          </div>
+          <div class="stat-item">
+            <dt>Penyaluran</dt>
+            <dd>Pangan, Medis &amp; Air</dd>
+          </div>
+          <div class="stat-item">
+            <dt>Kanal Donasi</dt>
+            <dd>Resmi &amp; Transparan</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="hero-media">
+        <%- include('../partials/picture', {
+          src: '/images/hero-palestina.webp',
+          alt: 'Dokumentasi distribusi bantuan pangan dan kemanusiaan Program Palestina Dompet Dhuafa',
+          width: 1200,
+          height: 750,
+          eager: true,
+          imgClass: 'hero-img'
+        }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- RINGKASAN PROGRAM -->
+  <section id="program" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Fokus Penyaluran</span>
+          <h2>Ringkasan Program Kemanusiaan Palestina</h2>
+          <p class="section-sub">
+            Program prioritas yang dirancang bersama mitra lapangan untuk menjawab kebutuhan darurat
+            warga sipil, anak-anak, dan keluarga pengungsi di Palestina.
+          </p>
+        </div>
+        <a href="/berita" class="section-link">Lihat Laporan Program &rarr;</a>
+      </div>
+
+      <div class="grid grid-2">
+        <% programs.forEach(function(prog) { %>
+        <article class="card program-card">
+          <div class="card-body">
+            <span class="badge"><%= prog.category %></span>
+            <h3 class="card-title"><%= prog.title %></h3>
+            <p class="card-text"><%= prog.summary %></p>
+            <div class="program-links">
+              <a
+                href="<%= prog.donateLink %>"
+                class="btn btn-primary btn-sm"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Donasi Program Ini &rarr;
+              </a>
+              <a
+                href="/berita?program=<%= encodeURIComponent(prog.slug) %>"
+                class="btn btn-ghost btn-sm"
+              >
+                Berita Terkait
+              </a>
+            </div>
+          </div>
+        </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <!-- BERITA TERBARU -->
+  <section id="berita" class="section section-tinted">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Laporan Lapangan</span>
+          <h2>Berita &amp; Kabar Penyaluran Terbaru</h2>
+          <p class="section-sub">
+            Pembaruan rutin distribusi bantuan amanah masyarakat Indonesia untuk warga Palestina.
+          </p>
+        </div>
+        <a href="/berita" class="section-link">Semua Berita &rarr;</a>
+      </div>
+
+      <div class="grid grid-3">
+        <% latestNews.forEach(function(item) { %>
+        <article class="card news-card">
+          <a href="/berita/<%= encodeURIComponent(item.slug) %>" class="news-thumb-link">
+            <%- include('../partials/picture', {
+              src: item.cover_image,
+              alt: item.title,
+              width: 800,
+              height: 500,
+              eager: false,
+              imgClass: 'media-img'
+            }) %>
+          </a>
+          <div class="card-body">
+            <div class="news-meta">
+              <a class="badge badge-soft" href="/berita?program=<%= encodeURIComponent(item.program_slug) %>">
+                <%= item.program_category %>
+              </a>
+              <time datetime="<%= new Date(item.published_at).toISOString() %>">
+                <%= formatDateId(item.published_at) %>
+              </time>
+            </div>
+            <h3 class="card-title">
+              <a href="/berita/<%= encodeURIComponent(item.slug) %>"><%= item.title %></a>
+            </h3>
+            <p class="card-text"><%= item.excerpt %></p>
+            <div class="card-actions">
+              <a href="/berita/<%= encodeURIComponent(item.slug) %>" class="text-link">
+                Baca Selengkapnya &rarr;
+              </a>
+            </div>
+          </div>
+        </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERI FOTO -->
+  <section id="galeri-foto" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Dokumentasi Foto</span>
+          <h2>Galeri Foto Aksi Kemanusiaan</h2>
+          <p class="section-sub">
+            Potret penyaluran di lapangan. Klik foto atau tombol donasi di setiap dokumentasi untuk
+            mendukung langsung program terkait melalui portal resmi Dompet Dhuafa.
+          </p>
+        </div>
+        <a href="/galeri?tab=foto" class="section-link">Semua Galeri Foto &rarr;</a>
+      </div>
+
+      <div class="grid grid-3">
+        <% photos.forEach(function(photo) { %>
+          <%- include('../partials/photo-card', { photo }) %>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERI VIDEO (FACADE PATTERN) -->
+  <section id="galeri-video" class="section section-tinted">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Dokumentasi Video</span>
+          <h2>Galeri Video Laporan Lapangan</h2>
+          <p class="section-sub">
+            Saksikan cerita langsung penyaluran amanah Anda. Video hanya dimuat saat diputar agar
+            halaman tetap ringan dan hemat kuota.
+          </p>
+        </div>
+        <a href="/galeri?tab=video" class="section-link">Semua Galeri Video &rarr;</a>
+      </div>
+
+      <div class="grid grid-2">
+        <% videos.forEach(function(video) { %>
+          <%- include('../partials/video-card', { video }) %>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ SINGKAT -->
+  <section id="faq" class="section">
+    <div class="container container-narrow">
+      <div class="section-head section-head-center">
+        <div>
+          <span class="section-eyebrow">Informasi Donatur</span>
+          <h2>Pertanyaan yang Sering Diajukan (FAQ)</h2>
+          <p class="section-sub">
+            Penjelasan singkat seputar mekanisme donasi dan transparansi Program Palestina Dompet Dhuafa.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        <% faqs.forEach(function(faq, idx) { %>
+        <details class="faq-item" <%= idx === 0 ? 'open' : '' %>>
+          <summary class="faq-question"><%= faq.question %></summary>
+          <div class="faq-answer">
+            <p><%= faq.answer %></p>
+          </div>
+        </details>
+        <% }); %>
+      </div>
+
+      <div class="cta-banner">
+        <div>
+          <h3>Siap Mengirimkan Bantuan untuk Palestina Hari Ini?</h3>
+          <p>
+            Sekecil apa pun kontribusi Anda berarti besar bagi keberlangsungan pangan, air bersih,
+            dan kesehatan warga Palestina.
+          </p>
+        </div>
+        <a
+          href="<%= heroDonateUrl %>"
+          class="btn btn-accent btn-lg"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Donasi via Digital Dompet Dhuafa
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

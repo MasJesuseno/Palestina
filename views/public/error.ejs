@@ -1,0 +1,41 @@
+<%- include('../partials/head', {
+  meta: typeof meta !== 'undefined' ? meta : {
+    title: (title || 'Terjadi Kesalahan') + ' | ' + siteName,
+    description: message || 'Terjadi kesalahan saat memproses halaman.',
+    canonical: siteUrl,
+    robots: 'noindex, nofollow',
+    og: {
+      locale: 'id_ID',
+      type: 'website',
+      siteName: siteName,
+      title: title || 'Terjadi Kesalahan',
+      description: message || '',
+      url: siteUrl,
+      image: siteUrl + '/images/og-default.png'
+    },
+    twitter: {
+      card: 'summary',
+      title: title || 'Terjadi Kesalahan',
+      description: message || '',
+      image: siteUrl + '/images/og-default.png'
+    }
+  },
+  jsonLdList: typeof jsonLdList !== 'undefined' ? jsonLdList : []
+}) %>
+<%- include('../partials/header', { activeNav: '' }) %>
+
+<main id="main-content" class="section">
+  <div class="container container-narrow">
+    <div class="error-box">
+      <span class="error-code"><%= statusCode || 500 %></span>
+      <h1><%= title || 'Terjadi Kendala' %></h1>
+      <p><%= message || 'Permintaan Anda tidak dapat diproses saat ini.' %></p>
+      <div class="error-actions">
+        <a href="/" class="btn btn-primary">Kembali ke Beranda</a>
+        <a href="/berita" class="btn btn-ghost">Lihat Berita Palestina</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,35 @@
+<figure class="card media-card">
+  <a
+    href="<%= photo.donateLink %>"
+    class="media-thumb-link"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Donasi untuk <%= photo.title %> melalui Dompet Dhuafa"
+  >
+    <%- include('picture', {
+      src: photo.image_url,
+      alt: photo.alt_text,
+      width: 800,
+      height: 500,
+      eager: false,
+      imgClass: 'media-img'
+    }) %>
+    <span class="media-badge"><%= photo.program_title %></span>
+  </a>
+  <figcaption class="card-body">
+    <h3 class="card-title"><%= photo.title %></h3>
+    <% if (photo.caption) { %>
+    <p class="card-text"><%= photo.caption %></p>
+    <% } %>
+    <div class="card-actions">
+      <a
+        href="<%= photo.donateLink %>"
+        class="btn btn-primary btn-sm btn-block"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Donasi untuk Program Ini &rarr;
+      </a>
+    </div>
+  </figcaption>
+</figure>

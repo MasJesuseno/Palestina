@@ -1,0 +1,99 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main id="main-content">
+  <section class="page-banner">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <% breadcrumbs.forEach(function(crumb, idx) { %>
+          <li>
+            <% if (idx < breadcrumbs.length - 1) { %>
+            <a href="<%= crumb.url %>"><%= crumb.name %></a>
+            <% } else { %>
+            <span aria-current="page"><%= crumb.name %></span>
+            <% } %>
+          </li>
+          <% }); %>
+        </ol>
+      </nav>
+
+      <h1>Galeri Dokumentasi Program Palestina</h1>
+      <p class="page-banner-sub">
+        Rekam jejak foto dan video penyaluran bantuan kemanusiaan. Setiap item terhubung langsung ke
+        portal donasi resmi <strong>digital.dompetdhuafa.org</strong> sesuai program terkait.
+      </p>
+
+      <div class="gallery-tabs" role="navigation" aria-label="Pilih tipe galeri">
+        <a
+          href="/galeri?tab=foto<%= activeProgram ? '&program=' + encodeURIComponent(activeProgram.slug) : '' %>"
+          class="tab-link <%= tab === 'foto' ? 'is-active' : '' %>"
+          <%- tab === 'foto' ? 'aria-current="page"' : '' %>
+        >
+          Galeri Foto (<%= photoTotal %>)
+        </a>
+        <a
+          href="/galeri?tab=video<%= activeProgram ? '&program=' + encodeURIComponent(activeProgram.slug) : '' %>"
+          class="tab-link <%= tab === 'video' ? 'is-active' : '' %>"
+          <%- tab === 'video' ? 'aria-current="page"' : '' %>
+        >
+          Galeri Video (<%= videoTotal %>)
+        </a>
+      </div>
+
+      <div class="filter-bar" role="navigation" aria-label="Filter galeri berdasarkan program">
+        <a href="/galeri?tab=<%= tab %>" class="filter-chip <%= !activeProgram ? 'is-active' : '' %>">
+          Semua Program
+        </a>
+        <% programs.forEach(function(prog) { %>
+        <a
+          href="/galeri?tab=<%= tab %>&program=<%= encodeURIComponent(prog.slug) %>"
+          class="filter-chip <%= activeProgram && activeProgram.slug === prog.slug ? 'is-active' : '' %>"
+        >
+          <%= prog.category %>
+        </a>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <% if (tab === 'foto') { %>
+        <h2 class="sr-only">Daftar Foto Kemanusiaan Palestina</h2>
+        <% if (!photos.length) { %>
+        <div class="empty-state">
+          <h3>Belum Ada Foto untuk Filter Ini</h3>
+          <p>Silakan pilih program lain atau lihat seluruh dokumentasi foto.</p>
+          <a href="/galeri?tab=foto" class="btn btn-primary btn-sm">Semua Foto</a>
+        </div>
+        <% } else { %>
+        <div class="grid grid-3">
+          <% photos.forEach(function(photo) { %>
+            <%- include('../partials/photo-card', { photo }) %>
+          <% }); %>
+        </div>
+        <% } %>
+      <% } else { %>
+        <h2 class="sr-only">Daftar Video Dokumentasi Palestina</h2>
+        <% if (!videos.length) { %>
+        <div class="empty-state">
+          <h3>Belum Ada Video untuk Filter Ini</h3>
+          <p>Silakan pilih program lain atau lihat seluruh dokumentasi video.</p>
+          <a href="/galeri?tab=video" class="btn btn-primary btn-sm">Semua Video</a>
+        </div>
+        <% } else { %>
+        <div class="grid grid-2">
+          <% videos.forEach(function(video) { %>
+            <%- include('../partials/video-card', { video }) %>
+          <% }); %>
+        </div>
+        <% } %>
+      <% } %>
+
+      <%- include('../partials/pagination', { pagination }) %>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

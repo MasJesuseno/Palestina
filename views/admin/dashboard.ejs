@@ -1,0 +1,65 @@
+<%- include('layout-start') %>
+
+<div class="page-head">
+  <div>
+    <h1>Dashboard Kampanye</h1>
+    <p>Ringkasan konten Program Palestina - Dompet Dhuafa.</p>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Total Program</span>
+    <strong class="stat-val"><%= stats.programCount %></strong>
+    <a href="/admin/programs">Kelola Program &rarr;</a>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Total Berita</span>
+    <strong class="stat-val"><%= stats.newsCount %></strong>
+    <a href="/admin/news">Kelola Berita &rarr;</a>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Galeri Foto</span>
+    <strong class="stat-val"><%= stats.photoCount %></strong>
+    <a href="/admin/photos">Kelola Foto &rarr;</a>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Galeri Video</span>
+    <strong class="stat-val"><%= stats.videoCount %></strong>
+    <a href="/admin/videos">Kelola Video &rarr;</a>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Berita Terbaru Dipublikasikan</h2>
+    <a href="/admin/news/new" class="btn-admin btn-admin-primary">+ Tambah Berita</a>
+  </div>
+  <div class="table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Judul Berita</th>
+          <th>Program</th>
+          <th>Tanggal Terbit</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% latestNews.forEach(function(item) { %>
+        <tr>
+          <td><strong><%= item.title %></strong></td>
+          <td><%= item.program_title %></td>
+          <td><%= formatDateId(item.published_at) %></td>
+          <td class="actions-cell">
+            <a href="/berita/<%= encodeURIComponent(item.slug) %>" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline">Lihat</a>
+            <a href="/admin/news/<%= item.id %>/edit" class="btn-admin btn-admin-outline">Edit</a>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<%- include('layout-end') %>

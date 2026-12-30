@@ -1,0 +1,93 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main id="main-content">
+  <section class="page-banner">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <% breadcrumbs.forEach(function(crumb, idx) { %>
+          <li>
+            <% if (idx < breadcrumbs.length - 1) { %>
+            <a href="<%= crumb.url %>"><%= crumb.name %></a>
+            <% } else { %>
+            <span aria-current="page"><%= crumb.name %></span>
+            <% } %>
+          </li>
+          <% }); %>
+        </ol>
+      </nav>
+
+      <h1><%= activeProgram ? 'Berita Program: ' + activeProgram.title : 'Berita & Laporan Penyaluran Palestina' %></h1>
+      <p class="page-banner-sub">
+        <%= activeProgram
+          ? activeProgram.summary
+          : 'Dokumentasi tertulis dan laporan penyaluran amanah donatur Indonesia untuk warga Palestina melalui Dompet Dhuafa.' %>
+      </p>
+
+      <div class="filter-bar" role="navigation" aria-label="Filter berita berdasarkan program">
+        <a href="/berita" class="filter-chip <%= !activeProgram ? 'is-active' : '' %>">Semua Program</a>
+        <% programs.forEach(function(prog) { %>
+        <a
+          href="/berita?program=<%= encodeURIComponent(prog.slug) %>"
+          class="filter-chip <%= activeProgram && activeProgram.slug === prog.slug ? 'is-active' : '' %>"
+        >
+          <%= prog.category %>
+        </a>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <% if (!newsItems.length) { %>
+      <div class="empty-state">
+        <h2>Belum Ada Berita pada Kategori Ini</h2>
+        <p>Silakan pilih program lain atau kembali ke semua berita penyaluran.</p>
+        <a href="/berita" class="btn btn-primary btn-sm">Lihat Semua Berita</a>
+      </div>
+      <% } else { %>
+      <div class="grid grid-3">
+        <% newsItems.forEach(function(item) { %>
+        <article class="card news-card">
+          <a href="/berita/<%= encodeURIComponent(item.slug) %>" class="news-thumb-link">
+            <%- include('../partials/picture', {
+              src: item.cover_image,
+              alt: item.title,
+              width: 800,
+              height: 500,
+              eager: false,
+              imgClass: 'media-img'
+            }) %>
+          </a>
+          <div class="card-body">
+            <div class="news-meta">
+              <a class="badge badge-soft" href="/berita?program=<%= encodeURIComponent(item.program_slug) %>">
+                <%= item.program_category %>
+              </a>
+              <time datetime="<%= new Date(item.published_at).toISOString() %>">
+                <%= formatDateId(item.published_at) %>
+              </time>
+            </div>
+            <h2 class="card-title">
+              <a href="/berita/<%= encodeURIComponent(item.slug) %>"><%= item.title %></a>
+            </h2>
+            <p class="card-text"><%= item.excerpt %></p>
+            <div class="card-actions">
+              <a href="/berita/<%= encodeURIComponent(item.slug) %>" class="text-link">
+                Baca Laporan Lengkap &rarr;
+              </a>
+            </div>
+          </div>
+        </article>
+        <% }); %>
+      </div>
+
+      <%- include('../partials/pagination', { pagination }) %>
+      <% } %>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

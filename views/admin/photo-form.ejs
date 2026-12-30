@@ -1,0 +1,67 @@
+<%- include('layout-start') %>
+
+<div class="page-head">
+  <div>
+    <h1><%= mode === 'edit' ? 'Edit Foto Galeri' : 'Tambah Foto Galeri' %></h1>
+    <p>Alt text deskriptif wajib diisi untuk aksesibilitas dan SEO gambar.</p>
+  </div>
+  <a href="/admin/photos" class="btn-admin btn-admin-outline">&larr; Kembali</a>
+</div>
+
+<% if (error) { %>
+<div class="alert alert-error" role="alert"><%= error %></div>
+<% } %>
+
+<div class="panel">
+  <form method="POST" action="<%= mode === 'edit' ? '/admin/photos/' + photo.id : '/admin/photos' %>" class="admin-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="program_id">Program Terkait *</label>
+        <select id="program_id" name="program_id" required>
+          <% programs.forEach(function(p) { %>
+          <option value="<%= p.id %>" <%= Number(photo.program_id) === Number(p.id) ? 'selected' : '' %>><%= p.title %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="sort_order">Urutan Tampil</label>
+        <input type="number" id="sort_order" name="sort_order" value="<%= photo.sort_order ?? 1 %>">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="title">Judul Foto *</label>
+      <input type="text" id="title" name="title" value="<%= photo.title || '' %>" required maxlength="200">
+    </div>
+
+    <div class="form-group">
+      <label for="alt_text">Alt Text Deskriptif *</label>
+      <input type="text" id="alt_text" name="alt_text" value="<%= photo.alt_text || '' %>" required maxlength="255">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="image_url">URL Gambar (WebP disarankan) *</label>
+        <input type="text" id="image_url" name="image_url" value="<%= photo.image_url || '/images/photo-dapur-umum.webp' %>" required maxlength="500">
+      </div>
+      <div class="form-group">
+        <label for="donate_url">URL Donasi Resmi (tanpa UTM, UTM ditambah otomatis) *</label>
+        <input type="url" id="donate_url" name="donate_url" value="<%= photo.donate_url || 'https://digital.dompetdhuafa.org/donasi/palestina' %>" required maxlength="500">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="caption">Caption Singkat</label>
+      <textarea id="caption" name="caption" rows="3" maxlength="500"><%= photo.caption || '' %></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-admin btn-admin-primary">Simpan Foto</button>
+      <a href="/admin/photos" class="btn-admin btn-admin-outline">Batal</a>
+    </div>
+  </form>
+</div>
+
+<%- include('layout-end') %>

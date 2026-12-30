@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | <%= siteName %></title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-login-body">
+  <main class="login-card">
+    <div class="login-head">
+      <img src="/images/logo-dd-palestina.svg" alt="Logo Dompet Dhuafa" width="44" height="44">
+      <h1>Panel Admin</h1>
+      <p>Program Palestina — Dompet Dhuafa</p>
+    </div>
+
+    <% if (error) { %>
+    <div class="alert alert-error" role="alert"><%= error %></div>
+    <% } %>
+
+    <form method="POST" action="/admin/login" class="admin-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required autocomplete="username" autofocus>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Kata Sandi</label>
+        <input type="password" id="password" name="password" required autocomplete="current-password">
+      </div>
+
+      <button type="submit" class="btn-admin btn-admin-primary btn-block">Masuk ke Dashboard</button>
+    </form>
+
+    <p class="login-back"><a href="/">&larr; Kembali ke Halaman Publik</a></p>
+  </main>
+</body>
+</html>

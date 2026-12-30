@@ -1,0 +1,68 @@
+<%- include('layout-start') %>
+
+<div class="page-head">
+  <div>
+    <h1><%= mode === 'edit' ? 'Edit Video Galeri' : 'Tambah Video Galeri' %></h1>
+    <p>Masukkan URL YouTube/Vimeo (otomatis dinormalisasi ke <code>youtube-nocookie.com/embed</code>).</p>
+  </div>
+  <a href="/admin/videos" class="btn-admin btn-admin-outline">&larr; Kembali</a>
+</div>
+
+<% if (error) { %>
+<div class="alert alert-error" role="alert"><%= error %></div>
+<% } %>
+
+<div class="panel">
+  <form method="POST" action="<%= mode === 'edit' ? '/admin/videos/' + video.id : '/admin/videos' %>" class="admin-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="program_id">Program Terkait *</label>
+        <select id="program_id" name="program_id" required>
+          <% programs.forEach(function(p) { %>
+          <option value="<%= p.id %>" <%= Number(video.program_id) === Number(p.id) ? 'selected' : '' %>><%= p.title %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="sort_order">Urutan Tampil</label>
+        <input type="number" id="sort_order" name="sort_order" value="<%= video.sort_order ?? 1 %>">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="title">Judul Video *</label>
+      <input type="text" id="title" name="title" value="<%= video.title || '' %>" required maxlength="200">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="video_embed_url">URL Video YouTube / Vimeo (HTTPS) *</label>
+        <input type="url" id="video_embed_url" name="video_embed_url" value="<%= video.video_embed_url || '' %>" required maxlength="500" placeholder="https://www.youtube-nocookie.com/embed/VIDEO_ID">
+      </div>
+      <div class="form-group">
+        <label for="duration_sec">Durasi (detik) *</label>
+        <input type="number" id="duration_sec" name="duration_sec" min="1" value="<%= video.duration_sec || 120 %>" required>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="thumbnail_url">URL Thumbnail (WebP disarankan) *</label>
+        <input type="text" id="thumbnail_url" name="thumbnail_url" value="<%= video.thumbnail_url || '/images/video-dapur-umum.webp' %>" required maxlength="500">
+      </div>
+      <div class="form-group">
+        <label for="donate_url">URL Donasi Resmi (tanpa UTM) *</label>
+        <input type="url" id="donate_url" name="donate_url" value="<%= video.donate_url || 'https://digital.dompetdhuafa.org/donasi/palestina' %>" required maxlength="500">
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-admin btn-admin-primary">Simpan Video</button>
+      <a href="/admin/videos" class="btn-admin btn-admin-outline">Batal</a>
+    </div>
+  </form>
+</div>
+
+<%- include('layout-end') %>

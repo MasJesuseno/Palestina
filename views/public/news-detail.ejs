@@ -1,0 +1,159 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main id="main-content">
+  <div class="article-shell">
+    <div class="container">
+      <nav class="breadcrumb breadcrumb-light" aria-label="Breadcrumb">
+        <ol>
+          <% breadcrumbs.forEach(function(crumb, idx) { %>
+          <li>
+            <% if (idx < breadcrumbs.length - 1) { %>
+            <a href="<%= crumb.url %>"><%= crumb.name %></a>
+            <% } else { %>
+            <span aria-current="page"><%= crumb.name %></span>
+            <% } %>
+          </li>
+          <% }); %>
+        </ol>
+      </nav>
+
+      <div class="article-layout">
+        <article class="article-main">
+          <header class="article-header">
+            <div class="news-meta">
+              <a
+                class="badge"
+                href="/berita?program=<%= encodeURIComponent(article.program_slug) %>"
+              >
+                <%= article.program_category %>
+              </a>
+              <time datetime="<%= new Date(article.published_at).toISOString() %>">
+                Dipublikasikan <%= formatDateId(article.published_at) %>
+              </time>
+            </div>
+            <h1><%= article.title %></h1>
+            <p class="article-excerpt"><%= article.excerpt %></p>
+          </header>
+
+          <figure class="article-cover">
+            <%- include('../partials/picture', {
+              src: article.cover_image,
+              alt: article.title,
+              width: 1200,
+              height: 675,
+              eager: true,
+              imgClass: 'article-cover-img'
+            }) %>
+            <figcaption>
+              Dokumentasi program: <strong><%= article.program_title %></strong> — Dompet Dhuafa
+            </figcaption>
+          </figure>
+
+          <div class="article-prose">
+            <%- article.content %>
+          </div>
+
+          <section class="article-donate-box" aria-label="Ajakan donasi program terkait">
+            <div>
+              <span class="badge badge-soft">Program Terkait</span>
+              <h2>Dukung <%= article.program_title %></h2>
+              <p><%= article.program_summary %></p>
+            </div>
+            <a
+              href="<%= programDonateUrl %>"
+              class="btn btn-accent btn-lg"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Donasi Sekarang &rarr;
+            </a>
+          </section>
+        </article>
+
+        <aside class="article-sidebar" aria-label="Informasi program dan tautan internal">
+          <div class="sidebar-card sidebar-card-accent">
+            <h2>Salurkan Bantuan Palestina</h2>
+            <p>
+              Amanah Anda diteruskan langsung ke program <strong><%= article.program_title %></strong>
+              melalui portal resmi Dompet Dhuafa.
+            </p>
+            <a
+              href="<%= programDonateUrl %>"
+              class="btn btn-primary btn-block"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Donasi via Digital Dompet Dhuafa
+            </a>
+            <a
+              href="/galeri?tab=foto&program=<%= encodeURIComponent(article.program_slug) %>"
+              class="btn btn-ghost btn-block"
+            >
+              Lihat Galeri Program Ini
+            </a>
+          </div>
+
+          <div class="sidebar-card">
+            <h2>Program Palestina Lainnya</h2>
+            <ul class="sidebar-list">
+              <% allPrograms.forEach(function(prog) { %>
+              <li>
+                <a href="/berita?program=<%= encodeURIComponent(prog.slug) %>">
+                  <strong><%= prog.title %></strong>
+                  <span><%= prog.category %></span>
+                </a>
+              </li>
+              <% }); %>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <% if (relatedNews && relatedNews.length) { %>
+  <section class="section section-tinted">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Baca Juga</span>
+          <h2>Berita &amp; Laporan Penyaluran Lainnya</h2>
+        </div>
+        <a href="/berita" class="section-link">Arsip Berita &rarr;</a>
+      </div>
+
+      <div class="grid grid-3">
+        <% relatedNews.forEach(function(item) { %>
+        <article class="card news-card">
+          <a href="/berita/<%= encodeURIComponent(item.slug) %>" class="news-thumb-link">
+            <%- include('../partials/picture', {
+              src: item.cover_image,
+              alt: item.title,
+              width: 800,
+              height: 500,
+              eager: false,
+              imgClass: 'media-img'
+            }) %>
+          </a>
+          <div class="card-body">
+            <div class="news-meta">
+              <span class="badge badge-soft"><%= item.program_category %></span>
+              <time datetime="<%= new Date(item.published_at).toISOString() %>">
+                <%= formatDateId(item.published_at) %>
+              </time>
+            </div>
+            <h3 class="card-title">
+              <a href="/berita/<%= encodeURIComponent(item.slug) %>"><%= item.title %></a>
+            </h3>
+            <p class="card-text"><%= item.excerpt %></p>
+          </div>
+        </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+</main>
+
+<%- include('../partials/footer') %>

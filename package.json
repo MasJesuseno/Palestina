@@ -1,0 +1,29 @@
+{
+  "name": "program-palestina-dompet-dhuafa",
+  "version": "1.0.0",
+  "description": "Microsite kampanye kemanusiaan Program Palestina - Dompet Dhuafa berbasis Node.js (Express SSR), MySQL 8+, SEO Teknis, dan integrasi donasi digital.dompetdhuafa.org",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:init": "node scripts/db-init.js",
+    "db:seed": "node scripts/db-init.js --seed",
+    "assets:generate": "node scripts/generate-assets.js",
+    "test:smoke": "node scripts/verify-smoke.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.7.5",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.12.0"
+  }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Dompet Dhuafa Program Palestina">
+  <rect width="64" height="64" rx="14" fill="#006B3F"/>
+  <path d="M12 46h40v4a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4v-4z" fill="#111827"/>
+  <path d="M12 42h40v4H12z" fill="#FFFFFF"/>
+  <path d="M12 42l12 6-12 6V42z" fill="#DC2626"/>
+  <path d="M32 14c-8.8 0-16 6.2-16 14 0 4.4 2.3 8.3 5.9 10.9L32 36l10.1 2.9C45.7 36.3 48 32.4 48 28c0-7.8-7.2-14-16-14zm0 5.5c4.7 0 8.5 3.6 8.5 8s-3.8 8-8.5 8-8.5-3.6-8.5-8 3.8-8 8.5-8z" fill="#FFFFFF"/>
+</svg>

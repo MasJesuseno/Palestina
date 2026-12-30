@@ -1,0 +1,53 @@
+<%- include('layout-start') %>
+
+<div class="page-head">
+  <div>
+    <h1>Kelola Program</h1>
+    <p>Daftar program kemanusiaan yang ditampilkan di beranda dan terhubung ke portal donasi.</p>
+  </div>
+  <a href="/admin/programs/new" class="btn-admin btn-admin-primary">+ Tambah Program</a>
+</div>
+
+<div class="panel">
+  <div class="table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Judul &amp; Slug</th>
+          <th>Kategori</th>
+          <th>Unggulan</th>
+          <th>URL Donasi</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% programs.forEach(function(prog) { %>
+        <tr>
+          <td>#<%= prog.id %></td>
+          <td>
+            <strong><%= prog.title %></strong>
+            <div class="sub-text"><code><%= prog.slug %></code></div>
+          </td>
+          <td><%= prog.category %></td>
+          <td>
+            <span class="pill <%= prog.is_featured ? 'pill-green' : 'pill-gray' %>">
+              <%= prog.is_featured ? 'Ya' : 'Tidak' %>
+            </span>
+          </td>
+          <td class="sub-text"><%= prog.donate_url %></td>
+          <td class="actions-cell">
+            <a href="/admin/programs/<%= prog.id %>/edit" class="btn-admin btn-admin-outline">Edit</a>
+            <form method="POST" action="/admin/programs/<%= prog.id %>/delete" data-confirm="Hapus program ini?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn-admin btn-admin-danger">Hapus</button>
+            </form>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('layout-end') %>

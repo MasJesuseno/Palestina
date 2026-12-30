@@ -1,0 +1,47 @@
+<%- include('layout-start') %>
+
+<div class="page-head">
+  <div>
+    <h1>Kelola Galeri Video</h1>
+    <p>Video menggunakan facade pattern (ringan, dimuat saat diklik) dan link donasi UTM otomatis.</p>
+  </div>
+  <a href="/admin/videos/new" class="btn-admin btn-admin-primary">+ Tambah Video</a>
+</div>
+
+<div class="panel">
+  <div class="table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Urutan</th>
+          <th>Judul Video</th>
+          <th>Program</th>
+          <th>Durasi</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% videos.forEach(function(item) { %>
+        <tr>
+          <td><%= item.sort_order %></td>
+          <td>
+            <strong><%= item.title %></strong>
+            <div class="sub-text"><code><%= item.video_embed_url %></code></div>
+          </td>
+          <td><%= item.program_title %></td>
+          <td><%= formatDuration(item.duration_sec) %></td>
+          <td class="actions-cell">
+            <a href="/admin/videos/<%= item.id %>/edit" class="btn-admin btn-admin-outline">Edit</a>
+            <form method="POST" action="/admin/videos/<%= item.id %>/delete" data-confirm="Hapus video ini?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn-admin btn-admin-danger">Hapus</button>
+            </form>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('layout-end') %>

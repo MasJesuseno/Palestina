@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | Admin <%= siteName %></title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-body">
+  <header class="admin-topbar">
+    <div class="admin-topbar-inner">
+      <a class="admin-brand" href="/admin">
+        <img src="/images/logo-dd-palestina.svg" alt="Logo" width="30" height="30">
+        <span>Admin Program Palestina</span>
+      </a>
+      <nav class="admin-nav" aria-label="Menu Admin">
+        <a href="/admin" class="<%= activeMenu === 'dashboard' ? 'is-active' : '' %>">Dashboard</a>
+        <a href="/admin/programs" class="<%= activeMenu === 'programs' ? 'is-active' : '' %>">Program</a>
+        <a href="/admin/news" class="<%= activeMenu === 'news' ? 'is-active' : '' %>">Berita</a>
+        <a href="/admin/photos" class="<%= activeMenu === 'photos' ? 'is-active' : '' %>">Foto</a>
+        <a href="/admin/videos" class="<%= activeMenu === 'videos' ? 'is-active' : '' %>">Video</a>
+        <a href="/" target="_blank" rel="noopener noreferrer">Lihat Situs &nearr;</a>
+      </nav>
+      <div class="admin-user">
+        <span><%= admin ? admin.username : '' %></span>
+        <form method="POST" action="/admin/logout">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn-admin btn-admin-outline">Keluar</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="admin-container">
+      <% if (typeof flash !== 'undefined' && flash) { %>
+      <div class="alert alert-success" role="status"><%= flash %></div>
+      <% } %>
+      <% if (typeof flashError !== 'undefined' && flashError) { %>
+      <div class="alert alert-error" role="alert"><%= flashError %></div>
+      <% } %>

@@ -1,0 +1,60 @@
+<%- include('layout-start') %>
+
+<div class="page-head">
+  <div>
+    <h1><%= mode === 'edit' ? 'Edit Program' : 'Tambah Program Baru' %></h1>
+    <p>Pastikan URL donasi mengarah ke <code>https://digital.dompetdhuafa.org</code>.</p>
+  </div>
+  <a href="/admin/programs" class="btn-admin btn-admin-outline">&larr; Kembali</a>
+</div>
+
+<% if (error) { %>
+<div class="alert alert-error" role="alert"><%= error %></div>
+<% } %>
+
+<div class="panel">
+  <form method="POST" action="<%= mode === 'edit' ? '/admin/programs/' + program.id : '/admin/programs' %>" class="admin-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="title">Judul Program *</label>
+        <input type="text" id="title" name="title" value="<%= program.title || '' %>" required maxlength="180">
+      </div>
+      <div class="form-group">
+        <label for="slug">Slug URL (otomatis jika dikosongkan)</label>
+        <input type="text" id="slug" name="slug" value="<%= program.slug || '' %>" maxlength="160" placeholder="contoh: dapur-umum-pangan-gaza">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="category">Kategori *</label>
+        <input type="text" id="category" name="category" value="<%= program.category || '' %>" required maxlength="80">
+      </div>
+      <div class="form-group">
+        <label for="donate_url">URL Donasi Resmi (digital.dompetdhuafa.org) *</label>
+        <input type="url" id="donate_url" name="donate_url" value="<%= program.donate_url || 'https://digital.dompetdhuafa.org/donasi/palestina' %>" required maxlength="500">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="summary">Ringkasan Program *</label>
+      <textarea id="summary" name="summary" rows="4" required><%= program.summary || '' %></textarea>
+    </div>
+
+    <div class="form-group form-check">
+      <label>
+        <input type="checkbox" name="is_featured" value="1" <%= program.is_featured ? 'checked' : '' %>>
+        Tampilkan di bagian Ringkasan Program Unggulan halaman utama
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-admin btn-admin-primary">Simpan Program</button>
+      <a href="/admin/programs" class="btn-admin btn-admin-outline">Batal</a>
+    </div>
+  </form>
+</div>
+
+<%- include('layout-end') %>

@@ -1,0 +1,20 @@
+<%
+  const variants = resolveImageVariants(src);
+  const isEager = Boolean(typeof eager !== 'undefined' && eager);
+  const cssClass = typeof imgClass !== 'undefined' ? imgClass : '';
+%>
+<picture>
+  <% if (variants.webp) { %>
+  <source srcset="<%= variants.webp %>" type="image/webp">
+  <% } %>
+  <img
+    src="<%= variants.fallback %>"
+    alt="<%= alt %>"
+    width="<%= width %>"
+    height="<%= height %>"
+    loading="<%= isEager ? 'eager' : 'lazy' %>"
+    decoding="async"
+    <%- isEager ? 'fetchpriority="high"' : '' %>
+    class="<%= cssClass %>"
+  >
+</picture>

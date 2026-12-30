@@ -1,0 +1,47 @@
+<article class="card video-card">
+  <div
+    class="video-facade"
+    data-video-facade
+    data-embed-url="<%= video.video_embed_url %>"
+    data-video-title="<%= video.title %>"
+  >
+    <%- include('picture', {
+      src: video.thumbnail_url,
+      alt: 'Thumbnail video: ' + video.title,
+      width: 800,
+      height: 450,
+      eager: false,
+      imgClass: 'video-thumb-img'
+    }) %>
+    <span class="video-duration" aria-label="Durasi video <%= formatDuration(video.duration_sec) %>">
+      <%= formatDuration(video.duration_sec) %>
+    </span>
+    <button
+      type="button"
+      class="video-play-btn"
+      data-video-play
+      aria-label="Putar video <%= video.title %>"
+    >
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M8 5.14v14l11-7-11-7z"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="card-body">
+    <p class="card-eyebrow">
+      <a href="/berita?program=<%= encodeURIComponent(video.program_slug) %>"><%= video.program_title %></a>
+    </p>
+    <h3 class="card-title"><%= video.title %></h3>
+    <div class="card-actions">
+      <a
+        href="<%= video.donateLink %>"
+        class="btn btn-primary btn-sm btn-block"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Dukung Program Ini &rarr;
+      </a>
+    </div>
+  </div>
+</article>

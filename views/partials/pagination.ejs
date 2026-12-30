@@ -1,0 +1,33 @@
+<% if (pagination && pagination.totalPages > 1) { %>
+<%
+  function pageUrl(p) {
+    const parts = [];
+    if (pagination.extraQuery) parts.push(pagination.extraQuery);
+    if (p > 1) parts.push('page=' + p);
+    return pagination.basePath + (parts.length ? '?' + parts.join('&') : '');
+  }
+%>
+<nav class="pagination" aria-label="Navigasi halaman">
+  <% if (pagination.page > 1) { %>
+  <a class="page-link" href="<%= pageUrl(pagination.page - 1) %>" rel="prev">&larr; Sebelumnya</a>
+  <% } else { %>
+  <span class="page-link is-disabled" aria-disabled="true">&larr; Sebelumnya</span>
+  <% } %>
+
+  <div class="page-numbers">
+    <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+      <% if (p === pagination.page) { %>
+      <span class="page-num is-current" aria-current="page"><%= p %></span>
+      <% } else { %>
+      <a class="page-num" href="<%= pageUrl(p) %>"><%= p %></a>
+      <% } %>
+    <% } %>
+  </div>
+
+  <% if (pagination.page < pagination.totalPages) { %>
+  <a class="page-link" href="<%= pageUrl(pagination.page + 1) %>" rel="next">Berikutnya &rarr;</a>
+  <% } else { %>
+  <span class="page-link is-disabled" aria-disabled="true">Berikutnya &rarr;</span>
+  <% } %>
+</nav>
+<% } %>
